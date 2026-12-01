@@ -86,8 +86,14 @@ def create_app(db_path=None, *, provider=None, secret=None, budget=None):
         fallback_key = setting("HARBOURLINE_ASSISTANT_SECONDARY_API_KEY").strip()
         if host == "groq":
             primary_key = setting("GROQ_API_KEY").strip()
-            selected = (fallback_key or primary_key) if alternate else primary_key
-            return Groq(selected, model, alias="secondary" if selected != primary_key else "primary") if selected else None
+            groq_secondary = fallback_key or setting("GROQ_API_KEY_SECONDARY").strip()
+            selected = groq_secondary if alternate else primary_key
+            return Groq(
+                selected or groq_secondary,
+                model,
+                alias="secondary" if (alternate or not primary_key) else "primary",
+                secondary_key="" if alternate else groq_secondary,
+            ) if (selected or groq_secondary) else None
         if alternate and fallback_key and fallback_key != key:
             return Gemini("", secondary_key=fallback_key, model=model)
         return Gemini(key, secondary_key=secondary_key, model=model) if key or secondary_key else None

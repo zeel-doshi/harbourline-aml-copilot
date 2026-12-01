@@ -423,7 +423,7 @@ def payload(stage, turn, allowed, evidence=None, selected=None, composition=None
             instruction = (
                 "Include every ID from required_references AND every ID cited in prose inside references (once each). Write a natural, direct, conversational answer in prose using ONLY authorised_evidence. "
                 "Answer every part of the employee's request, connect multiple authorised sources, and summarise documents instead of copying raw dumps; avoid repeating prior_turns verbatim. "
-                "CRITICAL: Every single paragraph or '-' bullet MUST end with inline citations like [E01] or [E01, E02] directly on that paragraph (do NOT put citations on a separate line at the bottom, and NEVER write an uncited closing paragraph or internal DOC/SRC/SYN/ALT codes). Responses missing [E##] markers on any paragraph will be rejected. "
+                "CRITICAL: Every single paragraph or '-' bullet MUST end with inline citations like [E01] or [E01, E02] directly on that paragraph (keep to 1-2 cohesive paragraphs where practical, put citations on the SAME line, NEVER write an uncited closing or 'In summary' paragraph, and NEVER output internal DOC/SRC/SYN/ALT codes). Responses missing [E##] markers on any paragraph will be rejected. "
                 "Preserve exact IST or UTC timezone labels on every clock time, keep threshold comparisons (exceeded vs below) and credit/debit directions exact, "
                 "never treat 'no recorded gap' as proof of completeness, and never infer counterparty identity or same-funds movement from timing. "
                 "Copy numbers, amounts (using 'INR ...'), dates, counts, and ratios verbatim from the cited evidence items; never invent, round, or estimate figures. "
@@ -452,10 +452,15 @@ def parse_reset_seconds(value):
     return math.ceil(total)
 
 
-def groq_throttled(db):
-    latest = db.execute("""SELECT status, http_status, provider_limits, unixepoch(at) AS ts
-                           FROM assistant_calls WHERE provider='Groq' AND mode='live' AND provider_limits IS NOT NULL
-                           ORDER BY rowid DESC LIMIT 1""").fetchone()
+def groq_throttled(db, alias=None):
+    if alias:
+        latest = db.execute("""SELECT status, http_status, provider_limits, unixepoch(at) AS ts
+                               FROM assistant_calls WHERE provider='Groq' AND mode='live' AND alias=? AND provider_limits IS NOT NULL
+                               ORDER BY rowid DESC LIMIT 1""", (alias,)).fetchone()
+    else:
+        latest = db.execute("""SELECT status, http_status, provider_limits, unixepoch(at) AS ts
+                               FROM assistant_calls WHERE provider='Groq' AND mode='live' AND provider_limits IS NOT NULL
+                               ORDER BY rowid DESC LIMIT 1""").fetchone()
     if not latest:
         return False
     limits = json.loads(latest["provider_limits"])
@@ -521,7 +526,7 @@ def reserve(request, turn, stage, provider, alias, agent, fallback_of):
             return None, "execution_limit"
         if not workflow.execution_eligible(db, turn.config, state):
             return None, "configuration_unavailable"
-        if state.mode == "live" and getattr(provider,"provider_name",None) == "Groq" and groq_throttled(db):
+        if state.mode == "live" and getattr(provider,"provider_name",None) == "Groq" and groq_throttled(db, alias=alias):
             return None, "provider_rate_limit"
         total_calls, total_reserved = workflow.daily_reservations(db, now()[:10], state.mode)
         evaluation_cap = getattr(state, "evaluation_cap", None)
@@ -656,8 +661,13 @@ async def call_model(request, turn, stage, allowed, evidence=None, selected=None
         return "input_limit", None
     agent = FALLBACK if fallback_of else ORCHESTRATOR if stage == "plan" else CRITIC if stage == "critic" else ROLE_AGENT[turn.role]
     alias = getattr(provider, "initial_alias", None)
+    secondary = state.assistant_secondary or (provider.secondary() if hasattr(provider, "secondary") else None)
     ref, blocked = reserve(request, turn, stage, provider, alias, agent, fallback_of)
     if not ref:
+        if blocked == "provider_rate_limit" and secondary and secondary is not provider and not turn.fallback_used and not fallback_of:
+            return await call_model(request, turn, stage, allowed, evidence, selected,
+                                    composition=composition, provider=secondary, fallback_of=None,
+                                    compact=compact, completed=completed, intent=intent)
         return blocked, None
     turn.calls += 1
     if fallback_of:
@@ -716,11 +726,13 @@ async def call_model(request, turn, stage, allowed, evidence=None, selected=None
                         encode(response.provider_limits) if response.provider_limits else None, ref))
             if state.mode == "live" and response.provider_limits:
                 record_provider_tier(db, getattr(provider, "provider_name", None), getattr(provider, "model", MODEL), response.provider_limits)
-    if (response.status == "provider_error" and response.http_class == "5xx" and state.assistant_secondary
-            and state.assistant_secondary is not provider
-            and not turn.fallback_used and not fallback_of):
+    should_failover = (
+        (response.status == "provider_error" and (response.http_class == "5xx" or response.failure_category == "json_validate_failed"))
+        or (response.status == "provider_rate_limit" and secondary is not None)
+    )
+    if should_failover and secondary and secondary is not provider and not turn.fallback_used and not fallback_of:
         return await call_model(request, turn, stage, allowed, evidence, selected,
-                                composition=composition,provider=state.assistant_secondary, fallback_of=ref,compact=compact,completed=completed,intent=intent)
+                                composition=composition,provider=secondary, fallback_of=ref,compact=compact,completed=completed,intent=intent)
     return response.status, value
 
 

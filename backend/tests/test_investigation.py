@@ -1543,3 +1543,88 @@ def test_natural_language_multipart_broad_docs_and_like_for_like_comparisons(app
         assert "Activity comparison with declaration" in str(inc1["items"])
 
 
+def test_secondary_groq_key_failover_and_temporal_within_clause_validation(app, tmp_path, monkeypatch):
+    import httpx
+    from backend.conversation_providers import Groq
+    from backend.conversation_response import valid_grounded_prose
+
+    # Temporal "fell within the 25-day review window" before "exceeded threshold" must pass,
+    # whereas "fell within the ₹1,50,000.00 threshold" remains blocked.
+    alt1_ev = [
+        {"id": "E01", "tool": "trigger", "label": "Window start (inclusive)", "text": "2026-11-01T00:00:00+00:00", "safe": "Window start: 01 Nov 2026, 05:30 IST"},
+        {"id": "E02", "tool": "trigger", "label": "Window end (exclusive)", "text": "2026-11-26T00:00:00+00:00", "safe": "Window end: 26 Nov 2026, 05:30 IST (25-day review window)"},
+        {"id": "E03", "tool": "trigger", "label": "Vendor observed activity", "text": "412500.31", "safe": "412500.31"},
+        {"id": "E04", "tool": "trigger", "label": "Fictional vendor threshold", "text": "150000.00", "safe": "150000.00"},
+        {"id": "E05", "tool": "trigger", "label": "Threshold comparison",
+         "text": "Observed value (INR 412,500.31) exceeded the fictional vendor threshold (INR 150,000.00) by INR 262,500.31.",
+         "safe": "Observed value (INR 412,500.31) exceeded the fictional vendor threshold (INR 150,000.00) by INR 262,500.31."},
+        {"id": "E06", "tool": "gaps", "label": "Evidence limitations",
+         "text": "No recorded gap in the selected evidence pack.",
+         "safe": "No recorded gap in the selected evidence pack (reflects selected pack checks only; does not prove completeness)."},
+    ]
+    valid_compound = (
+        "The observed outbound NEFT debit of INR 412,500.31 fell within the 25-day review window from 01 Nov 2026, 05:30 IST to 26 Nov 2026, 05:30 IST "
+        "and exceeded the fictional vendor threshold of INR 150,000.00 by INR 262,500.31 [E05]. "
+        "Within the selected evidence pack there is no recorded gap, though external completeness is unproven [E06]."
+    )
+    assert valid_grounded_prose(valid_compound, ["E01", "E02", "E03", "E04", "E05", "E06"], alt1_ev)
+    assert not valid_grounded_prose(
+        "The observed value of INR 412,500.31 fell within the INR 150,000.00 threshold [E03, E04, E05].",
+        ["E03", "E04", "E05"],
+        alt1_ev,
+    )
+
+    # Secondary Groq API key failover works on 400 json_validate_failed and 429 rate limits
+    seen = []
+
+    def endpoint(req):
+        auth = req.headers.get("authorization")
+        seen.append(auth)
+        wire = json.loads(req.content)
+        data = json.loads(wire["messages"][1]["content"])
+        if auth == "Bearer stub-primary":
+            return httpx.Response(
+                400 if len(seen) == 1 else 429,
+                headers={"retry-after": "30", "x-ratelimit-remaining-tokens": "0"},
+                json={"error": {"code": "json_validate_failed" if len(seen) == 1 else "rate_limit_exceeded"}},
+            )
+        if "selected" in data:
+            return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": encode({"verdict": "pass", "issues": []})}}]})
+        refs = [entry["id"] for entry in data["authorised_evidence"]]
+        return httpx.Response(200, json={
+            "choices": [{"finish_reason": "stop", "message": {"content": encode({
+                "references": refs, "lead": "direct",
+                "prose": f"Observed value of INR 412,500.31 exceeded INR 150,000.00 by INR 262,500.31 within the 25-day review window [{', '.join(refs)}].",
+            })}}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 30, "total_tokens": 130,
+                      "completion_tokens_details": {"reasoning_tokens": 5}},
+        })
+
+    monkeypatch.setenv("HARBOURLINE_AI_MODE", "live")
+    monkeypatch.setenv("HARBOURLINE_ENV", "local-synthetic")
+    monkeypatch.setenv("DEMO_MODE", "true")
+    monkeypatch.setenv("HARBOURLINE_ASSISTANT_PROVIDER", "groq")
+    monkeypatch.setenv("HARBOURLINE_ASSISTANT_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setenv("HARBOURLINE_ASSISTANT_INPUT_USD_PER_MILLION", "0.075")
+    monkeypatch.setenv("HARBOURLINE_ASSISTANT_OUTPUT_USD_PER_MILLION", "0.30")
+    monkeypatch.setenv("GROQ_API_KEY", "stub-primary")
+    monkeypatch.setenv("GROQ_API_KEY_SECONDARY", "stub-secondary")
+    failover_app = create_app(tmp_path / "groq_secondary.sqlite", secret=b"secondary-test")
+    assert failover_app.state.assistant_provider.secondary() is not None
+    failover_app.state.assistant_provider = Groq(
+        "stub-primary", "openai/gpt-oss-20b", alias="primary",
+        secondary_key="stub-secondary", transport=httpx.MockTransport(endpoint),
+    )
+    with client(failover_app) as c:
+        l1 = login(c, "l1")
+        ans1 = ask(c, l1, "Why was this alert generated?", alert="ALT-001")
+        assert ans1["status"] == "verified"
+        ans2 = ask(c, l1, "What is the main issue?", alert="ALT-001")
+        assert ans2["status"] == "verified"
+        assert "Bearer stub-primary" in seen and "Bearer stub-secondary" in seen
+        with connect(failover_app.state.db) as db:
+            aliases = [row[0] for row in db.execute("SELECT alias FROM assistant_calls ORDER BY rowid").fetchall()]
+            assert "primary" in aliases and "secondary" in aliases
+
+
+

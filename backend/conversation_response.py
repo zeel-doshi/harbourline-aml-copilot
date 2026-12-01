@@ -296,15 +296,20 @@ def validate_financial_semantics(prose, evidence, *, intent=None, all_cited=None
                 tp = thr_pos[0] if thr_pos else thr_word.start()
                 lo, hi = min(op, tp), max(op, tp)
                 between = clean_sent[lo:hi]
+                between_cmp = re.sub(
+                    r"(?i)\b(?:fell\s+)?within\s+(?:the\s+|this\s+|that\s+)?[^,.]{0,55}\b(?:window|period|timeframe|review|range|extract|days?)\b",
+                    " ",
+                    between,
+                )
                 if obs > thr:
-                    if op < tp and BELOW_REL.search(between):
+                    if op < tp and BELOW_REL.search(between_cmp):
                         return False
-                    if tp < op and ABOVE_REL.search(between) and not BELOW_REL.search(between):
+                    if tp < op and ABOVE_REL.search(between_cmp) and not BELOW_REL.search(between_cmp):
                         return False
                 else:
-                    if op < tp and ABOVE_REL.search(between):
+                    if op < tp and ABOVE_REL.search(between_cmp):
                         return False
-                    if tp < op and BELOW_REL.search(between) and not ABOVE_REL.search(between):
+                    if tp < op and BELOW_REL.search(between_cmp) and not ABOVE_REL.search(between_cmp):
                         return False
         # 5. Per-clause direction and IST calendar date checks
         clauses = [c.strip() for c in re.split(r",|;|\bfollowed\b", clean_sent) if c.strip()]
@@ -337,7 +342,7 @@ def valid_grounded_prose(text, selected, evidence, *, intent=None):
     if not isinstance(text, str):
         return False
     stripped = text.strip()
-    if len(stripped) < 20 or len(stripped) > 3000:
+    if len(stripped) < 20 or len(stripped) > 4500:
         return False
     scrubbed_neg = SAFE_NEGATION.sub("does not establish issue", stripped)
     if PROHIBITED_PROSE.search(scrubbed_neg) or PROHIBITED_IDENTIFIERS.search(stripped):
@@ -355,7 +360,9 @@ def valid_grounded_prose(text, selected, evidence, *, intent=None):
         all_cited.update(cites)
         allowed_nums = set()
         iso_dates = []
-        for eid in cites:
+        cited_tools = {by_id[eid].get("tool") for eid in cites if eid in by_id and by_id[eid].get("tool")}
+        block_scope_ids = list(dict.fromkeys([*cites, *(eid for eid, row in by_id.items() if row.get("tool") in cited_tools)]))
+        for eid in block_scope_ids:
             row = by_id.get(eid)
             if row:
                 src_text = row.get("safe") or row.get("text", "")

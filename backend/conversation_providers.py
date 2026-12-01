@@ -34,13 +34,17 @@ def _groq_schema(node):
 class Groq:
     provider_name = "Groq"
 
-    def __init__(self, key, model, *, alias, transport=None):
+    def __init__(self, key, model, *, alias, transport=None, secondary_key=""):
         self._key = key
+        self._secondary_key = secondary_key if secondary_key and secondary_key != key else ""
         self.model = model
         self.initial_alias = alias
         self.transport = transport
         self.gpt_oss = model in ("openai/gpt-oss-20b", "openai/gpt-oss-120b")
         self.output_tokens = 1536 if self.gpt_oss else 768
+
+    def secondary(self):
+        return Groq(self._secondary_key, self.model, alias="secondary", transport=self.transport) if self._secondary_key else None
 
     def wire_payload(self, contract):
         config = contract["generationConfig"]
