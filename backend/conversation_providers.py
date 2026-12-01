@@ -22,16 +22,29 @@ def rate_limits(headers):
     return limits or None
 
 
+def _groq_schema(node):
+    """Strip array length keywords that trigger Groq strict json_validate_failed while keeping Python validation."""
+    if isinstance(node, list):
+        return [_groq_schema(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    return {key: _groq_schema(value) for key, value in node.items() if key not in {"minItems", "maxItems"}}
+
+
 class Groq:
     provider_name = "Groq"
 
-    def __init__(self, key, model, *, alias, transport=None):
+    def __init__(self, key, model, *, alias, transport=None, secondary_key=""):
         self._key = key
+        self._secondary_key = secondary_key if secondary_key and secondary_key != key else ""
         self.model = model
         self.initial_alias = alias
         self.transport = transport
         self.gpt_oss = model in ("openai/gpt-oss-20b", "openai/gpt-oss-120b")
         self.output_tokens = 1536 if self.gpt_oss else 768
+
+    def secondary(self):
+        return Groq(self._secondary_key, self.model, alias="secondary", transport=self.transport) if self._secondary_key else None
 
     def wire_payload(self, contract):
         config = contract["generationConfig"]
@@ -42,7 +55,7 @@ class Groq:
             {"role": "user", "content": contract["contents"][0]["parts"][0]["text"]},
         ], "max_completion_tokens": self.output_tokens, "stream": False,
             "response_format": {"type": "json_schema", "json_schema": {
-                "name": "harbourline_workspace", "strict": True, "schema": config["responseJsonSchema"]}}}
+                "name": "harbourline_workspace", "strict": True, "schema": _groq_schema(config["responseJsonSchema"])}}}
 
     async def __call__(self, contract):
         payload = self.wire_payload(contract)
@@ -65,7 +78,8 @@ class Groq:
             detail = code if isinstance(code,str) and code in allowed else None
             return Response("provider_rate_limit" if reply.status_code == 429 else "provider_error",
                             http_class=category, http_status=reply.status_code,
-                            failure_category=detail, provider_limits=limits)
+                            failure_category=detail, provider_limits=limits,
+                            credential_rejected=reply.status_code==401 and detail=="invalid_api_key")
         data = reply.json()
         if not isinstance(data, dict):
             return Response("provider_error", http_class=category, http_status=reply.status_code, provider_limits=limits)

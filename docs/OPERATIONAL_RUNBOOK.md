@@ -66,9 +66,8 @@ workflow keeps its original Gemini configuration and controls.
 
 Set `HARBOURLINE_GROQ_FREE_TIER_DEMO=true` alongside `HARBOURLINE_ENV=local-synthetic`,
 `HARBOURLINE_AI_MODE=live`, `HARBOURLINE_ASSISTANT_PROVIDER=groq`, and
-`HARBOURLINE_ASSISTANT_MODEL=openai/gpt-oss-20b` (with no secondary paid model) to disable the
-restrictive daily application request and monetary reservation caps once free-tier Groq limits
-(`1000` RPD / `8000` TPM) are confirmed via `--verify-free-tier` or live `x-ratelimit-*` headers.
+`HARBOURLINE_ASSISTANT_MODEL=openai/gpt-oss-20b` to display observed quota status. Headers that
+match the free-tier rates (`1000` RPD / `8000` TPM) leave daily application reservations in force.
 Per-task bounds (`3` normal calls, `4` max calls, `6` tools, `2` rounds, `30s` deadline),
 per-minute user throttles, HTTP `429` reset cooldowns, evaluation budget caps, and commercial
 cost estimation remain enforced. Agent Owner displays the active budget policy, latest Groq
@@ -78,3 +77,13 @@ Executive KPI cards (`Total model requests`, `Succeeded / failed`, `Input / outp
 `Validation / fallbacks`) and per-agent breakdowns appear directly at the top of the dashboard with
 calendar-date (`From` / `To`) filtering. Note that rate-limit headers confirm tier quotas and are
 not definitive proof of zero provider billing.
+
+## Release, backup and rollback
+
+Local startup and Docker startup are documented in the README. Check `/api/health` and use
+`docker compose logs harbourline` for container diagnostics. Keep mock and live data paths separate.
+Use SQLite's online backup API or stop the service and copy its volume with the signing secret protected.
+Verify `PRAGMA integrity_check` and restore into a new isolated path before replacing any active volume.
+Rotate provider keys through the authorised secure runtime store and restart. Never print either key.
+Only explicit invalid-key rejection permits one Groq credential failover, and provider cooldown and
+reservations apply across both aliases. Preserve prior ledgers for review. [Deployment and rollback](DEPLOYMENT.md)

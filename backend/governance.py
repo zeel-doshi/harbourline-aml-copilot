@@ -42,7 +42,27 @@ def version(db, config):
     return result
 
 
-def configurations(db, templates=False):
+def runtime_summary(db, state):
+    from .investigation import AGENTS, CONTRACT, free_tier_status
+
+    declared, confirmed, tier_status = free_tier_status(db, state)
+    provider = getattr(state, "assistant_provider", None)
+    mode = getattr(state, "mode", "mock")
+    return {
+        "mode": mode,
+        "provider": "Mock inference" if mode == "mock" else (getattr(provider, "provider_name", None) if provider else "Local deterministic"),
+        "model": getattr(provider, "model", None) if mode == "live" and provider else None,
+        "contract": CONTRACT,
+        "agents": [name for name in AGENTS if name != "Fallback Agent"],
+        "free_tier_declared": declared,
+        "free_tier_confirmed": confirmed,
+        "free_tier_status": tier_status,
+        "legacy_pack_model": MODEL,
+        "prompt_management": "Development-time source code; versions below govern legacy fixed evidence-pack templates.",
+    }
+
+
+def configurations(db, templates=False, state=None):
     selection = "*" if templates else "id,model,digest,actor,at"
     versions = rows(db.execute(f"SELECT {selection} FROM configs ORDER BY id DESC"))
     evaluations = rows(db.execute("""SELECT e.*, d.decision,d.actor AS decided_by,d.reason,d.at AS decided_at,v.at AS revoked_at
@@ -56,6 +76,8 @@ def configurations(db, templates=False):
             item.pop("reason", None)
     result = {"active": active(db)["id"], "policy": POLICY, "versions": versions,
               "evaluations": evaluations, "activations": activations}
+    if state is not None:
+        result["active_runtime"] = runtime_summary(db, state)
     if templates:
         result["choices"] = {"analyst": ANALYST_TASKS, "critic": CRITIC_TASKS}
     return result
@@ -65,7 +87,7 @@ def configurations(db, templates=False):
 def config_list(request: Request):
     with connect(request.app.state.db) as db:
         record = session(request, db, "owner", "cco", "risk")
-        return configurations(db, templates=record["actor"] != "risk")
+        return configurations(db, templates=record["actor"] != "risk", state=request.app.state)
 
 
 @router.post("/ops/configs", status_code=201)
@@ -297,7 +319,7 @@ def oversight(request: Request):
     with connect(request.app.state.db) as db:
         record = session(request, db, "risk", "security", "privacy")
         if record["actor"] == "risk":
-            return configurations(db)
+            return configurations(db, state=request.app.state)
         if record["actor"] == "security":
             events = rows(db.execute("""SELECT kind,at,detail FROM events WHERE kind IN
                                      ('request_denied','fallback','generation_interrupted','signed_out','login_failed','privacy_block')

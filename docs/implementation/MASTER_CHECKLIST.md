@@ -39,3 +39,11 @@
 - [x] Version supplementary data, reconcile paired transfers and test restricted relationship visibility.
 - [x] Verify persistent Copilot, accessible review actions, scoped PDF viewer, related accounts and role workspaces in the browser.
 - [ ] Separately authorise and evaluate live conversational model behaviour and conduct an independent human AML pilot.
+
+## Release gates
+
+- [x] Inspect newest application checkpoint, stored evaluation and provider configuration.
+- [x] Reproduce offline oracle and frontend production build.
+- [x] Preserve reservations, organisation-level Groq cooldown and bounded credential failover.
+- [x] Recover and update the existing V0.11 artifact.
+- [ ] Provision the approved cloud target and run cloud acceptance after cost and access checks.

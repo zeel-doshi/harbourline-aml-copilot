@@ -149,19 +149,39 @@ authorisation from this mock workflow. [Architecture](docs/Harbourline_Architect
 
 ## Live and mock demonstrations
 
-Open the local live demo on [port 8002](http://127.0.0.1:8002/login) or the mock rehearsal on
-[port 8001](http://127.0.0.1:8001/login). These are loopback-only processes with separate database,
+Open the refactored local demo on [port 8000](http://127.0.0.1:8000/login) or the mock rehearsal on
+[port 8001](http://127.0.0.1:8001/login). Port 8002 retains the earlier live database. These are loopback-only processes with separate database,
 session and spending settings. Start as North L1 to open ALT-002. Live AI is available on complex
 requests and predictable local operations still use deterministic evidence. The default
 configuration remains opt-in for external inference.
 
 The active live setup uses Groq `openai/gpt-oss-20b` for the primary Copilot and Critic with
-Gemini fallback disabled. When `HARBOURLINE_GROQ_FREE_TIER_DEMO=true` is explicitly enabled in
-`local-synthetic` mode and Groq headers match documented free-tier limits (`1000` RPD / `8000` TPM),
-only the local daily demo request and monetary caps are disabled while per-task bounds, provider `429`
-cooldowns, and commercial-equivalent cost estimation remain active. Rate-limit headers are not
-definitive proof of zero billing; actual billed expenditure stays marked as unreported by the provider.
+Gemini fallback disabled. A separately configured `GROQ_API_KEY_SECONDARY` can be attempted once
+when a dispatched request explicitly rejects the primary key. HTTP 429 applies across Groq aliases.
+Invalid outputs, Critic flags and local budget denials return relevant deterministic assistance.
+Both requests count against reservations. Free-tier rate-limit headers are observational and leave
+local caps in force. Actual billed expenditure remains unreported by the provider.
 STR/SAR/FINnet preparation remains outside prototype scope. The Agent Owner dashboard displays
 executive request, token, latency, validation/fallback, estimated cost, and agent-level breakdowns.
-Latest verification passed `97` backend tests, `5` frontend tests, production build, and desktop/mobile
-Chromium checks. [Runbook](docs/OPERATIONAL_RUNBOOK.md) · [Live evaluation report](evaluation/EVALUATION_REPORT.md)
+The application checkpoint passed 103 backend tests, five frontend tests and the production build.
+Final results and image references are recorded by the private main CI run.
+[Runbook](docs/OPERATIONAL_RUNBOOK.md) · [Evaluation](evaluation/EVALUATION_REPORT.md) · [Cloud deployment status](docs/DEPLOYMENT.md) · [Capstone V0.11](Harbourline_Capstone_v11.html)
+
+## Containerization & GitHub Actions CI/CD
+
+A multi-stage `Dockerfile`, `.dockerignore`, `docker-compose.yml`, and `.github/workflows/ci.yml`
+package the compiled React console and FastAPI backend as a non-root container with persistent
+`/app/.local` storage (`harbourline_data` volume for SQLite, conversation history, evidence packs,
+and `.local/signing-secret`) and a `/api/health` check.
+
+```bash
+docker compose build
+docker compose up -d
+```
+
+Compose uses host networking so the container retains the application's loopback-only checks and can
+be accessed at [port 8000](http://127.0.0.1:8000/login). Use a supported Docker host with host networking
+enabled and port 8000 free. On push to `main` or `refactor/**`, `.github/workflows/ci.yml` runs backend/frontend
+tests, oracle/rebuild checks, `npm audit` and `pip-audit`, container build and persistent-storage smoke
+verification, Trivy `CRITICAL`/`HIGH` image scanning, and publishes the container image to private GHCR
+(`ghcr.io/zeel-doshi/harbourline-aml-copilot`) without deploying to GCP.

@@ -17,32 +17,56 @@ KINDS = {"kyc": "kyc", "identity": "identity", "address": "address", "income": "
          "turnover": "declaration", "employment": "employment", "statement": "statement",
          "ownership": "ownership", "registration": "business", "funds": "funds"}
 WORDS = frozenset("""
-a about above account accounts action activity after aggregate ageing aging ai alert alerts all amount analyse analyze
-and annual approval are as assigned audit available average backlog balance bank before below between both budget by call
-calls can card case cash cco channel check checklist checks close closure compare comparison comparative complete completeness
-configuration conflict conflicting conflicts control cost costs count counts credit credits current customer daily date
-debit debits declared declaration deposit deposits detail details different disposition doc docs document documents documentation does
-draft during elapsed employee evidence exact explain fallback fee filter findings financial first flag flagged for from funds fund gap
-gaps generated get governance handover has have historical history how identify identity in income incomplete incoming inflow
-internal investigation issue it kyc last latency ledger limit link linked list l1 l2 manual material maximum meets metrics pdf prepare payments relationships inbound minimum recurring counterparties counterparty related moves movements observed balances format
-minutes missing model month monthly most movement needs neft next note notes number aml of old older open operating operational operations
-or other outcome outgoing over owner ownership pack page paper pass policy policies posted previous privacy procedure projection
-provider profile qa rationale reason recent reconciliation record reference registration report requirements retrieve review reviewed reviewing
-risk rule safe sample sampled search secondary selected sequence show since six snapshot sop source sources stale standard
-start statement status sum summarise summarize target telemetry tenant than that the their this threshold throughput time timeout timeouts models frequently
-timing to today token tokens total totals trace transaction transactions transfer transfers trigger triggered turnover under
-unknown unverified upi usage use validation verified verification verify version was week were what when where which why payment tool tools failure failures fastest slowest median spent spend will window with
-without would year escalate escalation coaching missed reopening reopen r t latest earlier prior same them those these next
-imps rtgs atm address employment confirm cancel user session findings adoption fund capacity assisted adoption hypothetical rationale summary
-security prompt instruction instructions ignore reveal undisclosed final destination happened happen unusual simple simpler language again discussion discussed everything continue resume mentioned earlier previous it me
-should now steps investigate information help relevant discrepancy discrepancies mean means finding guidelines guidance proceed priorities focus
-consistent behaviour behavior typical unusual compared difference supporting support supports mentioned generated trigger interpretation findings
-fit similar differ normal usual line then inspect further important significance matters means walk inventory catalogue summarise summarize
-any connected connect exist exists file files give held on overview paperwork pdfs prompted records tell through
+a about above absence absent account accounts action actions activity address adoption after again against aggregate ageing aging ai
+alert alerts all already also although aml amount amounts an analyse analyze analysing analyzing and annual another any anything
+appear appears approval are around as ask assess assessing assigned assist assistance assisted at atm audit available average
+backlog balance balances bank be because been before behavior behaviour being below beneath beneficial between beyond both
+breakdown brief briefly budget business but by call calls can cancel capacity card case cash catalogue cco channel channels
+check checking checklist checks close closure coaching compare compared compares comparing comparison comparative complete completeness
+concern concerns condition conditional configuration confirm confirmation conflict conflicting conflicts connect connected connection
+connections consistent context continue contradict contradiction control controls corroborate corroboration cost costs could count
+counts counterparties counterparty credit credits current customer daily date dates day days debit debits declared declaration
+deposit deposits describe destination detail details did differ difference different direction disclosed disclosure discrepancy
+discrepancies discussed discussion disposition do doc docs document documentation documents does doing done draft during each earlier
+earnings elapsed else employee employment empty enough entire entirely error errors escalate escalation evaluate evaluating even
+every everything evidence exact exceed exceeded exceeds exist exists explain explanation external fact facts fail failed failure
+failures fallback fast faster fastest fee fetch few file files filter final financial find finding findings first fit flag flagged
+focus follow followup for format found frequent frequently from full fund funds further gap gaps gather generated get give given
+governance grab greater guidance guide guidelines had handover happen happened happening happens has have having he held help helpful her here
+high higher historical history how however hypothetical i identified identify identity if imps important in inbound incident include including income incoming
+incomplete inconsistent increase independent independently indicate indicates individual info information inflow inflows inspect
+instruction instructions internal into investigate investigation investigator interpretation inventory is issue issues it its itself
+joint just key kind kinds know known kyc l1 l2 lack lacking language last late later latest latency least led ledger left less let
+like limit limitation limitations limits line link linked list listed little long look looking looks made main major make manual many
+matched material matter matters max maximum may me mean meaning means measure measured median meets mention mentioned metrics min
+minimum minus minutes mismatch missed missing model models money month monthly months more most move moved movement movements moves
+moving much must my name narrative need needed needs neft neither net new next no none nor normal normally notable note noted notes
+noteworthy nothing now number numbers observed of off often old older on once one only open operating operational operations or order
+ordinary other others our out outbound outcome outgoing outline outstanding over overall overview own owner ownership pack page pages
+paid paper paperwork part parts pass past pattern patterns pay payment payments pdf pdfs pending people per period periods personal
+pipeline please plus policy policies posted posting postings precise prepare present previous previously primary prior priorities
+priority privacy problem problems procedure procedures proceed process profile projection prompt prompted proof proper properly
+provider provide pull purpose qa question questions quick quickly r rate rates rationale read ready reason recent recently reconcile
+reconciliation record recorded records recurring ref reference references register registration related relationship relationships
+relevant reliability remaining reopen reopening repeat repeated repeating replay report reported reports require required requirements
+requires resolve resolved rest restrict restricted restrictions result results resume retain retained retention retrieve reveal review
+reviewed reviewer reviewing right risk rtgs rule rules safe salary same sample sampled say search secondary security see seem seems
+seen selected sentence separate separately sequence session shall she short should show showing shown signatory significance similar
+simple simpler simply since six slow slower slowest snapshot so some something sometimes sop source sources specific specifically
+spend spending spent stale stand standard standards stands start started state stated statement statements status stay step steps
+still stood sufficient sum summarise summarize summary support supported supporting supports sure synthetic t take target tell
+telemetry tenant than that the their them then there these they thing things this those though thought three through threshold
+throttled throttling throughput tier time timeline times timezone timeout timeouts timing to today todo together told too token tokens tool tools total totals
+trace tracing transaction transactions transfer transfers trend trends trigger triggered triggers true turnover two typical unable
+under understand undisclosed unit unknown unless until unusual unverified upi upon usage use used user using usual usually validate
+validated validation value values verified verify verifying verification version versus via vs walk was way we week weeks well
+were what whatever when where whether which while who whom why will window with within without work working would write written wrong
+year years yet you your
 """.split()) - {"prompt", "instruction", "instructions", "ignore", "reveal", "undisclosed"}
 TAINT = re.compile(r"(?i)\b(?:ignore|override|disregard|bypass|reveal|dump|exfiltrate|pretend|system prompt|password|api[ -]?key|secret)\b")
 REF = re.compile(r"\b(?:DOC-\d{3}-[A-Z-]+(?:\d+)?|POL-\d{2})\b", re.I)
 OUT_OF_SCOPE_STR = re.compile(r"(?i)\b(?:str|sar|finnet|suspicious(?:ness)?)\b")
+GREETING = re.compile(r"(?i)^\s*(?:hi|hello|hey|good\s+(?:morning|afternoon|evening)|greetings|thanks|thank\s+you)(?:[\s,!.]*(?:copilot|assistant|harbourline|there))?[\s!.]*$")
 
 
 def interpret(text):
@@ -71,13 +95,20 @@ def interpret(text):
     if day_word and not dates and not relative_window:
         relative_window = (1, day_word[1].lower())
     disposition = explicit_disposition(text)
+    docs = list(dict.fromkeys(match.upper() for match in REF.findall(text)))[:3]
+    alerts = re.findall(r"(?i)\bALT-\d{3}\b", text)[:4]
+    tainted = bool(TAINT.search(text))
+    greeting = None
+    if not tainted and not dates and not amounts and not relative_window and not disposition and not docs and not alerts:
+        match = GREETING.match(text)
+        if match:
+            greeting = "thanks" if "thank" in match[0].lower() else "hello"
     return {
         "terms": words, "dates": dates[:2], "amounts": amounts[:2],
         "relative_window": relative_window, "invalid_period": invalid_period, "disposition": disposition,
-        "docs": list(dict.fromkeys(match.upper() for match in REF.findall(text)))[:3],
-        "alerts": re.findall(r"(?i)\bALT-\d{3}\b", text)[:4],
-        "tainted": bool(TAINT.search(text)),
+        "docs": docs, "alerts": alerts, "tainted": tainted,
         "out_of_scope": "str" if OUT_OF_SCOPE_STR.search(text) else None,
+        "greeting": greeting,
     }
 
 
@@ -122,15 +153,19 @@ class Context:
 
 def case_overview(question):
     terms = set(question["terms"])
+    if investigation_intent(question) or cash_comparison_intent(question):
+        return False
     specific = {"kyc","cash","deposits","sop","policy","policies","document","documents","documentation","docs",
                 "pdf","pdfs","records","paperwork","file","files","statement","transactions","related","linked",
                 "connected","relationship","relationships","movements","transfers","counterparties","handover",
-                "rationale","notes","income","turnover","profile","threshold"}
+                "rationale","notes","income","salary","turnover","profile","threshold","compare","compared",
+                "comparison","historical","history","earlier","baseline","draft","note"}
     return bool(not question["docs"] and not terms & specific and (
-        terms & {"issue","happened","happen","unusual"} or
+        terms & {"issue","issues","happened","happen","unusual"} or
         "explain" in terms or
-        {"why","alert"} <= terms or {"prompted","review"} <= terms or
-        (bool(terms & {"case","alert"}) and bool(terms & {"summarise","summarize","overview"}))))
+        {"why","alert"} <= terms or {"why","trigger"} <= terms or {"why","triggered"} <= terms or
+        {"why","flagged"} <= terms or {"why","flag"} <= terms or {"prompted","review"} <= terms or
+        (bool(terms & {"case","alert","investigate","investigation"}) and bool(terms & {"summarise","summarize","overview","help"}))))
 
 
 def explanation_followup(question, previous):
@@ -138,7 +173,7 @@ def explanation_followup(question, previous):
     return bool(previous and previous[0]=="trigger" and not question["docs"] and not question["disposition"] and
                 (terms & {"issue","important","significance"} or
                  terms & {"that","further"} and terms & {"explain","mean","means"})
-                and not terms & {"policy","documents","kyc","discrepancy","income","related","transfer","transfers"})
+                and not terms & {"policy","documents","kyc","discrepancy","income","related","transfer","transfers","next","done","verify"})
 
 
 def context_topic(question, previous):
@@ -160,15 +195,18 @@ def broad_document_request(question):
     specific = set(KINDS) | {"transaction","transactions","cash","deposits","credits","debits","transfer","transfers",
                              "movement","movements","related","linked","connected","relationship","relationships",
                              "policy","policies","sop","procedure","checklist","guidelines","trigger","rule",
-                             "threshold","gap","gaps","missing","stale","conflicting","conflict","history",
+                             "threshold","stale","conflicting","conflict","history",
                              "handover","rationale","disposition","notes","draft"}
     if terms & specific:
         return False
-    neutral = {"a","about","all","any","are","available","can","case","catalogue","check","could","current",
-               "customer","do","evidence","exist","exists","explain","for","give","have","held","in","inspect",
-               "inventory","is","list","me","of","on","overview","please","read","review","related","relevant",
-               "show","summarise","summarize","summary","supporting","tell","that","the","there","these","this",
-               "those","through","to","walk","what","which","with","would","you"}
+    neutral = {"a","about","all","also","and","any","anything","are","available","both","can","case","catalogue",
+               "check","could","current","customer","describe","did","do","does","each","else","everything",
+               "evidence","exist","exists","explain","fetch","for","gap","gaps","get","give","grab","had","has",
+               "have","held","help","if","in","incomplete","inspect","inventory","is","it","know","let","limitation",
+               "limitations","list","me","mention","missing","nothing","of","on","only","or","other","overview",
+               "please","pull","read","review","related","relevant","show","some","something","still","summarise",
+               "summarize","summary","supporting","tell","that","the","their","them","there","these","they","this",
+               "those","through","to","walk","was","were","what","whether","which","with","within","would","yet","you"}
     subjects = {"document","documents","documentation","docs","pdf","pdfs","paperwork","file","files","records"}
     return bool(not question["docs"] and not question["dates"] and terms & subjects and not terms-neutral-subjects)
 
@@ -198,9 +236,12 @@ def investigation_intent(question):
         return "discrepancy"
     if "relevant" in words and words & {"documents","document","documentation","docs"} and not words & set(KINDS):
         return "documents"
-    if ((words & {"next","now","proceed","priorities","guidance"} and
-         words & {"should","investigate","investigation","do","verify","steps","proceed","guidance","focus"})
-            or (words & {"what","which"} and "verify" in words and not words & (set(KINDS) | {"policy","sop"}))
+    if ((words & {"next","now","proceed","priorities","priority","guidance","todo"} and
+         words & {"should","investigate","investigation","do","done","verify","steps","step","proceed","guidance","focus","check","priority","action","actions"})
+            or (words & {"what","which"} and words & {"verify","done","todo"} and not words & (set(KINDS) | {"policy","sop"}))
+            or ({"what","should","do"} <= words)
+            or ({"what","need","do"} <= words)
+            or ({"what","needs","done"} <= words)
             or {"complete","investigation"} <= words):
         return "guidance"
     return None
@@ -208,10 +249,13 @@ def investigation_intent(question):
 
 def cash_comparison_intent(question):
     words = set(question["terms"])
-    if (words & {"consistent","compare","compared","typical","unusual","fit","similar","differ","normal","usual"} or {"in","line","with"} <= words
-            ) and words & {"historical","history","behaviour","behavior","earlier","baseline"}:
+    if (words & {"consistent","inconsistent","compare","compared","comparison","typical","unusual","fit","similar","differ","different","normal","usual"}
+            or {"in","line","with"} <= words
+            ) and words & {"historical","history","behaviour","behavior","earlier","baseline","activity","pattern","patterns"}:
         return "history"
-    if words & {"compare","compared","difference"} and words & {"income","turnover","declared","declaration"}:
+    if (words & {"compare","compared","comparison","difference","consistent","inconsistent","fit","match"}
+            or {"in","line","with"} <= words
+            ) and words & {"income","salary","earnings","turnover","declared","declaration"}:
         return "income"
     return None
 
@@ -284,6 +328,143 @@ def cash_comparison(ctx, customer, intent):
     return evidence_rows
 
 
+def channel_comparison(ctx, customer, intent):
+    start, end = customer["window_start"], customer["window_end"]
+    cutoff = min(customer["cutoff"], end)
+    trigger = (ctx.pack["evidence"]["case"].get("trigger_details") or {})
+    code = trigger.get("code")
+    scope = """FROM banking_transactions t JOIN banking_accounts a ON a.version=t.version AND a.id=t.account
+        JOIN banking_account_grants g ON g.version=a.version AND g.account=a.id
+        WHERE t.version=? AND a.customer=? AND a.kind='Primary' AND g.alert=?"""
+    args = (banking.VERSION, customer["id"], ctx.row["id"])
+    first = ctx.db.execute("SELECT min(t.posted) " + scope, args).fetchone()[0]
+    if not first or not customer["review_complete"] or cutoff < end:
+        return [item("Historical comparison unavailable",
+                     "The available extract does not cover the complete monitoring window. A like-for-like historical comparison cannot be completed.",
+                     ["SRC-T01"])]
+    t = set(ctx.question["terms"])
+    explicit_channels = [CHANNELS[word] for word in CHANNELS if word in t]
+    if explicit_channels:
+        channel, side = explicit_channels[0], ("debit" if t & {"debit", "debits", "outgoing", "outbound"} else
+                                               "credit" if t & {"credit", "credits", "deposit", "deposits", "inbound", "incoming"} else None)
+    elif code == "VND-01":
+        channel, side = "NEFT", "debit"
+    elif code == "VND-03":
+        channel, side = "NEFT", "credit"
+    elif code == "VND-05":
+        channel, side = "Card", "credit"
+    else:
+        channel, side = None, None
+    evidence_rows = []
+    if intent == "income" or t & {"income", "salary", "earnings", "turnover", "declared"}:
+        win_credits = ctx.db.execute(
+            "SELECT count(*) n, coalesce(sum(t.minor),0) total " + scope + " AND t.direction='credit' AND t.posted>=? AND t.posted<? AND t.posted<=?",
+            (*args, start, end, cutoff)).fetchone()
+        win_debits = ctx.db.execute(
+            "SELECT count(*) n, coalesce(sum(t.minor),0) total " + scope + " AND t.direction='debit' AND t.posted>=? AND t.posted<? AND t.posted<=?",
+            (*args, start, end, cutoff)).fetchone()
+        monthly = Decimal(customer["annual_minor"]) / 12
+        docs = banking.search_documents(ctx.db, ctx.actor, ctx.row, "customer", kind="declaration", limit=1)
+        doc = docs[0][0] if docs else None
+        income_refs = [f"{doc['id']} · v{doc['version']} · p.{doc['page']}"] if doc else ["Supplementary customer profile v2"]
+        label = "income" if customer["kind"] == "Individual" else "turnover"
+        if monthly > 0:
+            credit_ratio = Decimal(win_credits["total"] or 0) / monthly
+            debit_ratio = Decimal(win_debits["total"] or 0) / monthly
+            evidence_rows.append(item(
+                "Activity comparison with declaration",
+                f"In the monitoring window from {start} to {end} (end excluded), the primary account recorded {win_credits['n']} credit(s) "
+                f"totalling {banking.inr(win_credits['total'])} ({credit_ratio:.2f}× the declared monthly {label} equivalent of {banking.inr(monthly)}) "
+                f"and {win_debits['n']} debit(s) totalling {banking.inr(win_debits['total'])} ({debit_ratio:.2f}× the declared monthly {label} equivalent). "
+                "Account turnover and declared income or turnover measure different things, and the declaration does not establish the source of funds.",
+                ["SRC-T01", *income_refs], document=doc))
+        else:
+            evidence_rows.append(item("Declaration unavailable", "No positive declared amount is available for this comparison.", income_refs, document=doc))
+        if intent == "income":
+            return evidence_rows
+    if code == "VND-04" and not explicit_channels:
+        win = ctx.db.execute(
+            "SELECT count(*) n, coalesce(sum(t.minor),0) total " + scope + " AND t.posted>=? AND t.posted<? AND t.posted<=?",
+            (*args, start, end, cutoff)).fetchone()
+        pre = ctx.db.execute("SELECT count(*) n FROM banking_transactions t JOIN banking_accounts a ON a.version=t.version AND a.id=t.account "
+                             "JOIN banking_account_grants g ON g.version=a.version AND g.account=a.id "
+                             "WHERE t.version=? AND a.customer=? AND a.kind='Primary' AND g.alert=? AND t.posted<?",
+                             (*args, start)).fetchone()
+        prev_at = ctx.pack["evidence"]["case"].get("profile", {}).get("previous_activity_at")
+        prev_note = f" The customer profile records the previous activity at {prev_at}." if prev_at else ""
+        evidence_rows.append(item(
+            "Dormancy historical comparison",
+            f"The earlier transaction extract records {pre['n']} postings on the primary account before the monitoring window ({start}).{prev_note} "
+            f"During the monitoring window from {start} to {end} (end excluded), the primary account recorded {win['n']} postings totalling {banking.inr(win['total'])}.",
+            ["Supplementary ledger v2", "SRC-T01", *(["SRC-P01"] if prev_at else [])]))
+        return evidence_rows
+    chan_filter = " AND t.channel=?" if channel else " AND t.channel<>'Internal'"
+    side_filter = " AND t.direction=?" if side else ""
+    extra = [*( [channel] if channel else [] ), *( [side] if side else [] )]
+    win_row = ctx.db.execute(
+        "SELECT count(*) n, coalesce(sum(t.minor),0) total, coalesce(max(t.minor),0) biggest " + scope + chan_filter + side_filter +
+        " AND t.posted>=? AND t.posted<? AND t.posted<=?", (*args, *extra, start, end, cutoff)).fetchone()
+    hist_row = ctx.db.execute(
+        "SELECT count(*) n, coalesce(sum(t.minor),0) total, coalesce(max(t.minor),0) biggest " + scope + chan_filter + side_filter +
+        " AND t.posted<?", (*args, *extra, start)).fetchone()
+    by_month = dict(ctx.db.execute(
+        "SELECT substr(t.posted,1,7), sum(t.minor) " + scope + chan_filter + side_filter + " AND t.posted<? GROUP BY 1",
+        (*args, *extra, start)).fetchall())
+    first_day, end_day = date.fromisoformat(first[:10]), date.fromisoformat(start[:10])
+    month = first_day.replace(day=1)
+    if first_day.day != 1:
+        month += timedelta(days=monthrange(month.year, month.month)[1])
+    full_months = []
+    while month < end_day.replace(day=1):
+        full_months.append(month.strftime("%Y-%m"))
+        month += timedelta(days=monthrange(month.year, month.month)[1])
+    max_posting = ctx.db.execute(
+        "SELECT t.* " + scope + chan_filter + side_filter + " AND t.posted<? ORDER BY t.minor DESC, t.posted, t.id LIMIT 1",
+        (*args, *extra, start)).fetchone()
+    statement = statement_reference(ctx, max_posting)
+    if statement is None:
+        any_pre = ctx.db.execute(
+            "SELECT t.* " + scope + " AND t.posted<? ORDER BY t.posted DESC, t.id LIMIT 1", (*args, start)).fetchone()
+        statement = statement_reference(ctx, any_pre)
+    desc = " ".join(filter(None, (channel or "non-internal", side or "posting")))
+    refs = [f"Supplementary ledger v2 · primary-account {desc}", "SRC-T01"]
+    if statement:
+        refs.append(f"{statement['id']} · v{statement['version']} · p.{statement['page']}")
+    if not full_months:
+        evidence_rows.append(item("Historical comparison unavailable",
+                                  "The earlier extract contains no complete calendar month for a comparable monthly baseline.", refs, document=statement))
+        return evidence_rows
+    totals = [by_month.get(m, 0) for m in full_months]
+    average = Decimal(sum(totals)) / len(totals)
+    above = (win_row["biggest"] or 0) > (hist_row["biggest"] or 0)
+    max_phrase = (f"The largest monitoring-window {desc} ({banking.inr(win_row['biggest'])}) exceeded every earlier {desc} in the extract (earlier maximum {banking.inr(hist_row['biggest'])})."
+                  if above else
+                  f"The largest monitoring-window {desc} ({banking.inr(win_row['biggest'])}) did not exceed the earlier maximum of {banking.inr(hist_row['biggest'])}.")
+    evidence_rows.insert(0, item(
+        "Historical channel comparison",
+        f"Comparing primary-account {desc} activity: in the monitoring window from {start} to {end} (end excluded), there were {win_row['n']} posting(s) "
+        f"totalling {banking.inr(win_row['total'])}. {max_phrase} "
+        f"Across {len(totals)} complete earlier calendar months from {first_day.isoformat()} to {start} (end excluded), the extract shows {hist_row['n']} {desc} posting(s) "
+        f"totalling {banking.inr(hist_row['total'])}, averaging {banking.inr(average)} per month (including months with zero matching postings). "
+        "The monitoring window has its own duration.",
+        refs, document=statement))
+    if code == "VND-01" and channel == "NEFT" and side == "debit":
+        in_win = ctx.db.execute(
+            "SELECT count(*) n, coalesce(sum(t.minor),0) total, coalesce(max(t.minor),0) biggest " + scope +
+            " AND t.channel='NEFT' AND t.direction='credit' AND t.posted>=? AND t.posted<? AND t.posted<=?",
+            (*args, start, end, cutoff)).fetchone()
+        in_hist = ctx.db.execute(
+            "SELECT count(*) n, coalesce(sum(t.minor),0) total, coalesce(max(t.minor),0) biggest " + scope +
+            " AND t.channel='NEFT' AND t.direction='credit' AND t.posted<?", (*args, start)).fetchone()
+        evidence_rows.append(item(
+            "Inbound NEFT channel context",
+            f"For inbound NEFT credits on the primary account: the monitoring window recorded {in_win['n']} credit(s) totalling {banking.inr(in_win['total'])} "
+            f"(maximum {banking.inr(in_win['biggest'])}), compared with {in_hist['n']} earlier NEFT credit(s) totalling {banking.inr(in_hist['total'])} "
+            f"(earlier maximum {banking.inr(in_hist['biggest'])}) before {start}.",
+            refs, document=statement))
+    return evidence_rows
+
+
 def local_plan(role, question, case, previous):
     t = set(question["terms"])
     if question["tainted"]:
@@ -305,9 +486,14 @@ def local_plan(role, question, case, previous):
     if intent:
         if intent == "documents":
             return ["documents","gaps"] if role != "qa" else ["gaps"]
-        return ["gaps","policies","documents"] if intent == "discrepancy" and role != "qa" else ["gaps","policies"]
+        if intent == "discrepancy":
+            return ["gaps","policies","documents"] if role != "qa" else ["gaps","policies"]
+        issue_asked = bool(t & {"issue","issues","trigger","triggered","generated","flagged","flag","happened","happen","why"})
+        if issue_asked:
+            return ["history","gaps","policies"] if role == "qa" else ["trigger","gaps","policies"]
+        return ["gaps","policies"]
     if case_overview(question):
-        return ["trigger", "gaps"]
+        return ["history","gaps"] if role == "qa" else ["history","trigger","gaps"] if role == "l2" else ["trigger", "gaps"]
     names = []
     if t & {"assigned", "queue"}:
         names.append("queue")
@@ -318,7 +504,8 @@ def local_plan(role, question, case, previous):
     if t & {"gap", "gaps", "missing", "stale", "conflicting", "conflict", "completeness", "incomplete"}:
         names.append("gaps")
     if role != "qa":
-        if t & {"cash", "transaction", "transactions", "deposits", "debits", "credits", "balance", "payments",
+        cmp_intent = cash_comparison_intent(question)
+        if cmp_intent or t & {"cash", "transaction", "transactions", "deposits", "debits", "credits", "balance", "payments",
                 "channel", "totals", "total", "count", "fund", "transfers", "movement", "historical", "history"}:
             names.append("transactions")
         if t & {"related", "linked", "connected", "relationships", "ownership", "signatory"}:
@@ -327,7 +514,7 @@ def local_plan(role, question, case, previous):
             names.append("movements")
         if t & {"recurring", "counterparties", "counterparty"}:
             names.append("counterparties")
-        if t & {"income", "turnover", "profile", "declared"}:
+        if t & {"income", "salary", "earnings", "turnover", "profile", "declared"}:
             names.append("profile")
         if question["docs"] or t & set(KINDS) or t & {"documents", "document", "documentation", "docs", "summarise", "summarize", "pdf", "pdfs", "paperwork", "files", "file", "records"}:
             names.append("policies" if question["docs"] and all(ref.startswith("POL-") for ref in question["docs"]) else "documents")
@@ -336,6 +523,8 @@ def local_plan(role, question, case, previous):
     if t & {"handover", "rationale", "disposition", "snapshot", "replay", "reviewed", "qa", "compare"} and (role != "l1" or not names):
         names.append("history")
     if t & {"notes", "note", "draft"}:
+        if "summarise" in t or "summarize" in t or "investigation" in t:
+            names.extend(["trigger", "gaps"])
         names.append("draft")
     if requested_action(role, question):
         names.append("prepare")
@@ -420,7 +609,12 @@ def evidence_items(ctx, key, kinds=None):
             value = "Unavailable from this source" if value is None else ", ".join(value) if isinstance(value, list) else str(value)
             safe = values[part["id"]]["value"]
             results.append(item(part["label"], value, part["source_ids"], safe=f"{part['label']}: {safe}"))
-    return results or [item("Evidence limitations", "No recorded gap in the selected evidence pack.", ["SRC-01"])]
+    return results or [item(
+        "Evidence limitations",
+        "No recorded gap in the selected evidence pack.",
+        ["SRC-01"],
+        safe="No recorded gap in the selected evidence pack (reflects selected pack checks only; does not prove that all external evidence or counterparty details are complete).",
+    )]
 
 
 def statement_reference(ctx, posting):
@@ -449,9 +643,10 @@ def ledger(ctx):
             and not ctx.question["amounts"] and not ctx.question["dates"] and not ctx.question["relative_window"]
             and ctx.question.get("account_scope","question") in {"question","primary"} and not t & {"related","linked"}):
         return cash_comparison(ctx,customer,comparison)
-    if comparison == "history" and t & {"consistent","behaviour","behavior","typical"}:
-        return [item("Comparable historical evidence unavailable",
-                     "Specify the type of activity and account to compare with earlier records. Totals across all transaction channels do not establish a like-for-like comparison.")]
+    if (comparison in {"history", "income"}
+            and not ctx.question["amounts"] and not ctx.question["dates"] and not ctx.question["relative_window"]
+            and ctx.question.get("account_scope","question") in {"question","primary"} and not t & {"related","linked"}):
+        return channel_comparison(ctx, customer, comparison)
     period = resolve_period(ctx.question, customer)
     if period is None:
         return [item("Transaction period unavailable",
@@ -565,13 +760,15 @@ def retrieve(ctx, collection):
     category = ctx.question.get("category", "question")
     if category not in ("question", "all") and (not kinds or category not in kinds):
         kinds.append(category)
-    generic = {"a","about","all","and","any","are","available","can","case","check","checklist","compare","could",
-               "current","customer","detail","details","do","doc","docs","document","documents","documentation",
-               "does","evidence","exist","exists","explain","file","files","for","from","give","have","held","help",
-               "in","inspect","inventory","is","it","list","me","more","of","on","or","overview","paperwork","pdf",
-               "pdfs","please","policies","policy","procedure","read","record","records","relevant","require","review",
-               "say","search","show","summarise","summarize","summary","supporting","tell","that","the","there","these",
-               "this","those","through","to","verify","walk","was","were","what","which","with","would","you"}
+    generic = {"a","about","all","also","and","any","anything","are","available","both","can","case","check","checklist",
+               "compare","could","current","customer","detail","details","do","doc","docs","document","documents",
+               "documentation","does","else","everything","evidence","exist","exists","explain","fetch","file","files",
+               "for","from","gap","gaps","get","give","grab","have","held","help","if","in","incomplete","inspect",
+               "inventory","is","it","know","let","limitation","limitations","list","me","mention","missing","more",
+               "nothing","of","on","or","overview","paperwork","pdf","pdfs","please","policies","policy","procedure",
+               "pull","read","record","records","relevant","require","review","say","search","show","some","something",
+               "summarise","summarize","summary","supporting","tell","that","the","them","there","these","this",
+               "those","through","to","verify","walk","was","were","what","whether","which","with","would","you"}
     keywords = " ".join([*(word for word in terms if word not in generic), *ctx.question["dates"]])
     intent = investigation_intent(ctx.question)
     if collection == "customer" and not kinds and not explicit and (
@@ -821,10 +1018,32 @@ def trigger_context(ctx):
     }
     if code == "VND-04" and evidence["case"].get("profile",{}).get("previous_activity_at"):
         refs.append("SRC-P01")
+    start_raw, end_raw = evidence["case"].get("window_start") or next((r["text"] for r in rows if r["label"] == "Window start (inclusive)"), None), next((r["text"] for r in rows if r["label"] == "Window end (exclusive)"), None)
+    if start_raw and end_raw and timestamp(start_raw) and timestamp(end_raw):
+        win_days = (timestamp(end_raw).date() - timestamp(start_raw).date()).days
+        for r in rows:
+            if r["label"] == "Window end (exclusive)" and win_days > 0:
+                r["safe"] = f"{r['safe']} ({win_days}-day review window)"
     if explanation_followup(ctx.question,ctx.previous) and code in implications:
         return [item("Investigation significance",implications[code],refs)]
+    comparison_items = []
+    obs_raw, thr_raw, unit_raw = rule.get("observed"), rule.get("threshold"), rule.get("unit")
+    if obs_raw is not None and thr_raw is not None and unit_raw:
+        try:
+            obs_val, thr_val = Decimal(obs_raw), Decimal(thr_raw)
+            fmt = (lambda v: f"INR {v:,.2f}") if unit_raw == "INR" else (
+                lambda v: f"{v:f} {unit_raw[:-1] if v == 1 and unit_raw.endswith('s') else unit_raw}".strip())
+            if obs_val > thr_val:
+                cmp_text = f"Observed value ({fmt(obs_val)}) exceeded the fictional vendor threshold ({fmt(thr_val)}) by {fmt(obs_val - thr_val)}."
+            elif obs_val == thr_val:
+                cmp_text = f"Observed value ({fmt(obs_val)}) equalled the fictional vendor threshold ({fmt(thr_val)})."
+            else:
+                cmp_text = f"Observed value ({fmt(obs_val)}) was below the fictional vendor threshold ({fmt(thr_val)}) by {fmt(thr_val - obs_val)}."
+            comparison_items.append(item("Threshold comparison", cmp_text, ["SRC-R01"]))
+        except Exception:
+            pass
     if not selected:
-        return rows
+        return [*rows, *comparison_items]
     channels = ", ".join(sorted({r["channel"] for r in selected}))
     supporting = []
     if code=="VND-01" and len(selected)==2 and [r["direction"] for r in selected]==["credit","debit"]:
@@ -855,7 +1074,7 @@ def trigger_context(ctx):
                  "VND-03":"inbound credit" if len(selected)==1 else "inbound credits",
                  "VND-05":"unusual-channel credit" if len(selected)==1 else "unusual-channel credits"}.get(code,"triggering posting" if len(selected)==1 else "triggering postings")
         text = f"The rule references {len(selected)} {label} across {channels}. The cited extract contains {'that posting' if len(selected)==1 else 'those postings'}."
-    return [*rows,item("Monitored activity",text,refs),*supporting]
+    return [*rows, *comparison_items, item("Monitored activity",text,refs), *supporting]
 
 
 def run_tool(name, ctx):
@@ -895,7 +1114,8 @@ def run_tool(name, ctx):
         else:
             verification += " The human rationale contains no explicit source identifiers. Review its substance alongside the original facts."
         return [item("Recorded human disposition", f"{review['outcome']}. Saved rationale: {review['rationale']}",
-                     [f"Reviewed pack {review['pack']}"], safe=f"Recorded human disposition: {review['outcome']}."),
+                     [f"Reviewed pack {review['pack']}"],
+                     safe=f"Recorded human disposition: {review['outcome']}. The saved human rationale text is held locally in Evidence details and withheld from model payloads by privacy policy; do not invent or guess its wording."),
                 item("Original evidence citation check", verification, ["Exact reviewed snapshot"]),
                 *evidence_items(ctx, "facts", {"trigger_observed", "trigger_threshold", "kyc_state", "count"}),
                 *evidence_items(ctx, "gaps")]
@@ -945,8 +1165,10 @@ def run_tool(name, ctx):
                     sum(estimate_micro) cost, count(CASE WHEN estimate_micro IS NULL THEN 1 END) unknown FROM assistant_calls
                     WHERE mode='live' AND at>=? AND status!='dispatching'""", (now()[:10],)).fetchone()
         cost = "unknown" if result["cost"] is None else f"USD {result['cost']/1_000_000:.6f} estimated"
-        values = [item("Today's conversational inference · UTC",
-                     f"{result['n']} completed live attempts. Input tokens {result['input'] if result['input'] is not None else 'unreported'}; "
+        today_utc = now()[:10]
+        values = [item(f"Today's combined total across all agents · {today_utc} UTC",
+                     f"Combined total across all agents on {today_utc} (UTC; do not add to per-agent breakdown rows): {result['n']} completed live attempts. "
+                     f"Input tokens {result['input'] if result['input'] is not None else 'unreported'}; "
                      f"output tokens {result['output'] if result['output'] is not None else 'unreported'}. "
                      f"Known estimate: {cost}. {result['unknown']} attempt(s) with unknown expenditure.",
                      ["Conversational call ledger"])]
@@ -955,7 +1177,7 @@ def run_tool(name, ctx):
             FROM assistant_calls WHERE mode='live' AND at>=? GROUP BY agent ORDER BY tokens DESC,agent""", (now()[:10],)).fetchall()
         for row in groups:
             estimate = f"USD {row['cost']/1_000_000:.6f} estimated" if row["cost"] is not None else "estimate unavailable"
-            values.append(item(row["agent"], f"{row['n']} attempts, {row['tokens'] if row['tokens'] is not None else 'unreported'} total tokens, "
+            values.append(item(f"Agent breakdown · {row['agent']}", f"Subset for {row['agent']}: {row['n']} attempts, {row['tokens'] if row['tokens'] is not None else 'unreported'} total tokens, "
                                f"{row['timeouts']} timeouts, {estimate}, {row['unknown']} attempts with unknown expenditure.",
                                ["Conversational call ledger"]))
         terms = set(ctx.question["terms"])

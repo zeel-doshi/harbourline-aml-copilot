@@ -591,3 +591,76 @@ as L2 also returned an empty fallback (`tools: []`, `items: []`) when `"str"` wa
   Chromium verification (`browser-smoke.mjs` + live Agent Owner screenshot inspection). Rate-limit
   headers do not constitute definitive proof of zero billing, and live evaluation remains subject to
   previously recorded Critic timeouts/flags and `json_validate_failed` limitations on `compact=False`.
+
+## 1 December 2026 · Final Conversational AI Refactoring & Controlled Model Comparison
+
+### Root causes diagnosed
+
+1. **Unconstrained semantic verification (`ALT-001` regression):** `valid_grounded_prose` checked only
+   that numeric tokens appeared somewhere in the cited evidence items. On `ALT-001`, raw UTC timestamps
+   and separate scalar `Vendor observed activity` / `Fictional vendor threshold` rows caused
+   `openai/gpt-oss-20b` to output an inverted comparison (`₹4,12,500.31 fell below ₹1,50,000.00`), drop
+   the timezone label (`12:00 hrs`), and misstate the IST debit date (`23 Nov 2026` UTC instead of
+   `24 Nov 2026, 01:30 IST`), which passed validation because `Critic` was skipped on 2-tool tasks.
+2. **Tokenizer digit corruption on `₹`:** Sending Unicode `₹` + Indian grouping (`₹64,993.77`,
+   `₹67,200.00`, `₹8,36,134.90`) caused `openai/gpt-oss-20b` to corrupt leading digits (`₹4,64,993.77`,
+   `₹7,200.00`, `₹88,36,134.90`). Keeping ASCII `INR` in `safe_projection` while converting ISO timestamps
+   to IST eliminated that digit corruption while `assemble_grounded_clauses` still renders `₹` in UI prose.
+3. **Brittle routing & FTS5 keyword leakage:** Missing everyday terms in `WORDS`, `case_overview`
+   hijacking `"unusual"` / `"issue"`, `"missing"` entering customer FTS5 search (`0` hits on
+   `"grab the documents and summarise them if anything is missing"`), and `ledger` limiting historical
+   comparisons to `VND-02` cash alerts caused multi-part, document-inventory, and non-cash historical
+   requests to misroute.
+4. **Provider schema & formatting friction:** `minItems`/`maxItems` in Groq strict schemas contributed
+   to `json_validate_failed`; `history` omitted the private L1 rationale silently (causing QA/L2 Critic
+   flags); and `_prose_blocks` rejected Markdown headings, spaced `[ E01 ]` markers, and trailing
+   citation lines.
+
+### Verification summary (local, controlled-provider, and live Groq)
+
+| Suite / Check | Result |
+|---|---|
+| Backend regression suite (`.venv/bin/python -m pytest backend/tests/ -q`) | **102 passed** (including new semantic-regression, controlled-provider negative tests, multi-part routing, broad document+gap inventory, and all-5-rule historical comparisons) |
+| Frontend unit suite (`npm --prefix frontend test`) | **5 passed** |
+| Production build (`npm --prefix frontend run build`) | Passed (`tsc --noEmit && vite build`) |
+| Chromium browser checks (`browser-smoke.mjs` & `conversation-history.mjs` on port `8000`) | Passed at `1440×900` and `390×844` (refresh, reauth, alert isolation, thread switching, server restart) |
+| Offline oracle & legacy rebuild (`.local/refactor-rebuild-check-2026-12-01.json`) | **156/156** values and citations, **52/52** numeric checks, **12/12** Analyst & Critic, **6/6** Critic controls, `0` network calls |
+| Controlled negative Groq provider tests (`ALT-001`) | Threshold reversal (`fell below`), UTC-vs-IST date mismatch (`23 Nov` vs `24 Nov`), missing timezone, swapped direction, false completeness (`no recorded gap`), false causality (`same funds` / `same counterparty`), `[E99]`, `SYN-A-001`, and prohibited disposition/STR advice all returned `fallback` (`validation_failure`); **0** incorrect material financial claims received `verified` status |
+
+### Controlled model comparison (`openai/gpt-oss-20b` vs `openai/gpt-oss-120b`, 5 identical cases)
+
+Evaluated on isolated databases under `.local/refactor-live-2026-12-01` using identical questions,
+authorised evidence, and validation rules:
+
+| Metric | `openai/gpt-oss-20b` (Baseline) | `openai/gpt-oss-120b` |
+|---|---:|---:|
+| Verified tasks | **3 / 5** (`ALT-001` historical NEFT, `ALT-002` income, `ALT-006` docs+missing) | **2 / 5** (`ALT-001` historical NEFT, `ALT-002` income) |
+| Validation-rejected fallbacks | **2 / 5** (`ALT-001` 5-tool guidance, `ALT-021` L2 handover) | **3 / 5** (`ALT-001` guidance, `ALT-006` docs, `ALT-021` L2 handover) |
+| Provider `400 json_validate_failed` / `429` | **0** / **0** | **0** / **0** |
+| Model calls (`accepted` / `failed`) | **6** (`4` accepted, `2` failed) | **5** (`2` accepted, `3` failed) |
+| Tokens (`in / out / thinking / total`) | `7,325 / 2,119 / 130 / 9,574` | `5,820 / 2,515 / 150 / 8,485` |
+| Mean call latency | **966.3 ms** | **1,816.2 ms** |
+| Estimated commercial-equivalent cost | **US$0.001228** (`$0.075/M in`, `$0.30/M out`) | **US$0.002475** (`$0.15/M in`, `$0.60/M out`) |
+| Groq rate-limit headers | `1000` RPD / `8000` TPM | `1000` RPD / `8000` TPM |
+
+**Model decision:** Retain **`openai/gpt-oss-20b`** as the baseline. It achieved higher verified
+acceptance (`3/5` vs `2/5`) at roughly half the latency and half the estimated commercial cost.
+
+### Post-edit live Groq `openai/gpt-oss-20b` verification (6 paced cases)
+
+Run on an isolated database (`.local/refactor-live-2026-12-01/final-post-edit-20b.sqlite3`) after the
+final code edit (`6` calls, `0` rate limits, `0` HTTP `400`s, `0` Critic flags, `1,133.0 ms` mean latency,
+`6,516` input / `2,066` output / `154` thinking tokens, `US$0.001157` estimated):
+
+- **`ALT-001` `"What is the main issue?"`** (`verified`): Accurately reported the `₹4,12,500.31` outbound NEFT debit on `24 Nov 2026, 01:30 IST` exceeding the `₹1,50,000.00` threshold by `₹2,62,500.31`, the `25-day` review window (`01 Nov 2026, 05:30 IST` to `26 Nov 2026, 05:30 IST`), the `₹4,30,000.20` incoming credit on `23 Nov 2026, 17:30 IST`, and explicit limitations on counterparty identity, same-funds movement, and pack-only gap scope.
+- **`ALT-001` `"Is this consistent with the customer's income?"`** (`verified`): Reported `2` credits totalling `₹5,14,000.30` (`13.77×` declared `₹37,333.33/month`) and `1` debit of `₹4,12,500.31` (`11.05×`).
+- **`ALT-002` `"Is this consistent with the customer's income?"`** (`verified`): Reported `₹4,85,000.00` cash deposits (`5.64×` `₹86,000.00/month`) without source corroboration.
+- **Remaining limitations (honestly recorded):** On multi-source prose (`ALT-001` draft notes, `ALT-006` 5-PDF + missing-KYC inventory, `ALT-021` L2 handover + relationships), `openai/gpt-oss-20b` omitted inline `[E##]` citations on individual paragraphs or introduced ungrounded summary counts, triggering `validation_failure` (`3/6` tasks) and serving accurate, cited deterministic fallbacks. Earlier pre-final-edit live runs also confirmed `verified` responses on `ALT-004` (`What is the main issue?`, `QA` snapshot replay), `CCO` (`Show backlog ageing, throughput and QA findings`), `ALT-001` (`Is this unusual compared with earlier activity?`), and `ALT-006` (`Can you check the documents and tell me what is missing?`), while demonstrating that `openai/gpt-oss-20b` occasionally triggers `PROHIBITED_PROSE` (e.g. `"illicit"`) or `8000 TPM` rate limits under rapid consecutive bursts. Small synthetic evaluations do not establish production-grade accuracy.
+
+## 1 December 2026 · Final release verification
+
+The 2c16455 checkout passed 103 backend tests before release-only guardrail corrections, five frontend tests and the production build. Independent offline re-verification matched 156/156 evidence values and citations and 52/52 numerical checks. The offline rebuild had 12/12 Analyst and Critic acceptances and 6/6 correctly classified Critic controls. The earlier 360 controlled capability checks were reproduced in the backend suite.
+
+Archived ALT-001 output was checked directly. A verified trigger response reported a ₹4,12,500.31 debit versus a ₹1,50,000.00 threshold, with an eight-hour posting interval and no established counterparty or same-funds attribution. Another result had the correct income ratios but inferred that transaction turnover was inconsistent with earnings. The release now rejects that unsupported conclusion. Rate-limit headers leave daily budgets in force. HTTP 429 and malformed JSON terminate synthesis without secondary-credential retry.
+
+The archived six-task GPT OSS 20B pass contained three verified outputs and three validation fallbacks. It recorded six calls, 6,516 input, 2,066 output, 154 reasoning and 8,736 total tokens, including 1,024 reported cached input tokens. Mean latency was 1,133 ms and estimated commercial equivalent was USD 0.001157. Actual billing is unknown. No new live inference was dispatched for the release. Independent human AML validation and cloud acceptance are pending.

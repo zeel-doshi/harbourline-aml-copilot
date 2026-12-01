@@ -80,3 +80,42 @@ The previous application's evaluation and ledger remain [historical records](../
   double-counting `thinking_tokens` or `cached_tokens` (subset of `input_tokens`). Explicitly
   label declared free-tier status and `1000 RPD / 8000 TPM` rate-limit headers as non-billing
   signals while keeping actual billed expenditure separately marked as unreported by the provider.
+
+## 1 December 2026 · Final Conversational AI Refactoring
+
+- **D33** Preserve `main` at the prior verified release (`fe5c27d`) and perform all final
+  refactoring on `refactor/conversational-ai` (starting with checkpoint `ee3082d` of the
+  interrupted working tree). Keep existing operational databases, evidence packs, conversation
+  history, and historical evaluation records untouched.
+- **D34** Fix the root causes of ALT-001 financial regressions and conversational failures:
+  `trigger_context` now emits an explicit deterministic `Threshold comparison` row, `safe_projection`
+  includes item labels and converts ISO UTC timestamps to explicit IST (`readable_timestamps`)
+  while retaining ASCII `INR` amounts to prevent `gpt-oss` `₹`-digit tokenization errors, and
+  `validate_financial_semantics` enforces threshold comparison direction, per-clause credit/debit
+  direction, explicit `IST`/`UTC` timezone labels, IST calendar date accuracy, no false
+  completeness from `"no recorded gap"`, no inferred counterparty identity or same-funds claims
+  from timing, and multi-part guidance coverage. Any violation fails closed to deterministic
+  fallback and can never receive `verified` status.
+- **D35** Simplify routing and structured outputs for natural-language understanding without
+  introducing LangChain, LangGraph, MCP, or new services: expand the allowlisted `WORDS` concept
+  vocabulary, prevent `case_overview` from hijacking multi-part guidance or historical comparison
+  questions, add `channel_comparison` in `ledger` for like-for-like historical comparisons across
+  all five trigger rules (`VND-01`..`VND-05`), route broad document + missing-gap questions to
+  `summarise_inventory` + `gaps`, strip `minItems`/`maxItems` in `Groq.wire_payload` while
+  retaining Python bounds enforcement, and disclose locally-withheld human rationales cleanly in
+  `history` so Critic does not falsely flag QA/L2 replays.
+- **D36** Retain Groq `openai/gpt-oss-20b` as the baseline after a controlled 5-case comparison
+  against `openai/gpt-oss-120b` (`3/5` vs `2/5` verified, `966 ms` vs `1816 ms` mean latency,
+  `$0.001228` vs `$0.002475` estimated commercial-equivalent cost, identical `1000 RPD / 8000 TPM`
+  free-tier headers). Keep `valid_grounded_prose` strict rather than weakening validators; when the
+  20B model omits inline `[E##]` citations or miscalculates derived counts, fail safely to
+  case-specific deterministic fallback.
+- **D37** Package the application with a multi-stage `Dockerfile` (Node 22 frontend build + Python
+  3.14 slim non-root runtime with persistent `/app/.local` storage), `.dockerignore`,
+  `docker-compose.yml`, and `.github/workflows/ci.yml` running backend tests, frontend tests/build,
+  `pip-audit`/`npm audit`, container build, Trivy scan, and private GHCR publication on `main`
+  (with no GCP deployment).
+
+## 1 December 2026 · Release controls
+
+Keep daily reservations even when provider headers resemble the free tier. Permit one secondary Groq credential attempt after explicit invalid-key rejection. Stop on rate-limit and structured-output failures. Publish the exact scanned Linux/amd64 image. Make cloud promotion a separate main-only manual workflow, subject to scoped target approval and billing visibility.

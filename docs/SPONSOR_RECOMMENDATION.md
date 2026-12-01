@@ -20,3 +20,7 @@ Keep deterministic evidence and independent human disposition central to the reh
 Assign pilot owners across Compliance, Partner Operations, L2/QA and AI Operations. Secure Model Risk, InfoSec and DPO review, nightly read-only reconciliation, a private approved in-region gateway and retention before handling any bank data.
 
 [Rebuild evaluation](../evaluation/EVALUATION_REPORT.md) · [Timing worksheet](../evaluation/human_timing_worksheet.csv)
+
+## Release decision
+
+Proceed with the synthetic rehearsal and private delivery pipeline. A cloud demonstration requires an approved lab target, spending limit and authenticated access. Compliance, Model Risk, L1 Operations, QA, InfoSec and the DPO retain their pilot decisions. The case's capacity and cost scenarios remain assumptions to validate in a timed human pilot.

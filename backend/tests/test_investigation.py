@@ -1183,14 +1183,16 @@ def test_free_tier_demo_mode_confirmation_caps_and_provider_limits(tmp_path, mon
         assert pol["free_tier_status"] == "declared_unconfirmed" and pol["daily_caps_disabled"] is False
         assert pol["remaining_calls"] == 0 and pol["actual_billed_usd"] is None
 
-        # Confirm Groq free tier (1000 RPD / 8000 TPM) -> daily demo caps disabled across L1, L2, QA, CCO, Owner
+        # Rate-limit headers may identify a published tier, but cannot authorise lifting reservations.
         mode["tier"] = "free"
         with connect(app.state.db, write=True) as db:
             record_provider_tier(db, "Groq", "openai/gpt-oss-20b", {
                 "x-ratelimit-limit-requests": "1000", "x-ratelimit-limit-tokens": "8000"})
         l1 = login(c, "l1")
         l1_after = ask(c, l1, "Why was this alert generated?", alert="ALT-001")
-        assert l1_after["status"] == "verified"
+        assert l1_after["status"] == "fallback" and l1_after["reason"] == "budget_limit"
+        app.state.call_limit = 20
+        app.state.budget = 20 * 1383
         l2 = login(c, "l2")
         l2_ans = ask(c, l2, "Show the L1 rationale and related accounts", alert="ALT-002")
         assert l2_ans["status"] == "verified"
@@ -1205,8 +1207,8 @@ def test_free_tier_demo_mode_confirmation_caps_and_provider_limits(tmp_path, mon
         assert owner_ans["status"] == "verified"
 
         pol2 = c.get("/api/investigation/telemetry").json()["budget_policy"]
-        assert pol2["free_tier_confirmed"] is True and pol2["daily_caps_disabled"] is True
-        assert pol2["daily_call_limit"] is None and pol2["daily_budget_micro"] is None
+        assert pol2["free_tier_confirmed"] is True and pol2["daily_caps_disabled"] is False
+        assert pol2["daily_call_limit"] == 20 and pol2["daily_budget_micro"] == 20 * 1383
         assert pol2["today_calls"] >= 7 and pol2["today_estimated_micro"] > 0 and pol2["actual_billed_usd"] is None
         assert pol2["provider_limits"]["headers"]["x-ratelimit-limit-requests"] == "1000"
         assert pol2["provider_limits"]["headers"]["x-ratelimit-limit-tokens"] == "8000"
@@ -1301,3 +1303,335 @@ def test_owner_telemetry_summary_by_agent_no_double_counting_and_date_filters(ap
         # Date filter out of range yields zero requests cleanly
         empty = c.get("/api/investigation/telemetry", params={"since": "2099-01-01", "until": "2099-01-02"}).json()
         assert empty["summary"]["requests"] == 0 and empty["by_agent"] == []
+
+
+def test_conversational_greetings_and_grounded_prose_validators(app):
+    from backend.conversation_response import assemble_grounded_clauses, valid_grounded_prose
+
+    evidence = [
+        {"id": "E01", "tool": "trigger", "label": "Vendor observed activity",
+         "text": "INR 485000.00 in cash deposits from 2026-10-01 to 2026-10-15.",
+         "safe": "INR 485000.00 in cash deposits from 2026-10-01 to 2026-10-15."},
+        {"id": "E02", "tool": "gaps", "label": "Evidence limitation",
+         "text": "KYC: Stale (older than 90 days).",
+         "safe": "KYC: Stale (older than 90 days)."},
+    ]
+    good = (
+        "Cash deposits reached ₹4,85,000.00 between 01 Oct 2026 and 15 Oct 2026 [E01].\n\n"
+        "- The linked KYC file is stale (older than 90 days), so confirm whether an updated record is available [E02]."
+    )
+    assert valid_grounded_prose(good, ["E01", "E02"], evidence)
+    clauses = assemble_grounded_clauses(evidence, good)
+    assert len(clauses) == 2
+    assert "[E01]" not in clauses[0]["text"] and clauses[0]["evidence_ids"] == ["E01"]
+    assert clauses[1]["kind"] == "limitation" and clauses[1]["evidence_ids"] == ["E02"]
+    # Strict validator rejects uncited lines, ungrounded numbers, omitted gaps, leaked IDs, and prohibited advice
+    assert not valid_grounded_prose("Cash deposits were ₹4,85,000.00.\n\n- KYC is stale [E02].", ["E01", "E02"], evidence)
+    assert not valid_grounded_prose("Cash deposits reached ₹9,99,999.00 [E01].\n\nKYC is stale [E02].", ["E01", "E02"], evidence)
+    assert not valid_grounded_prose("Cash deposits reached ₹4,85,000.00 between 01 Oct 2026 and 15 Oct 2026 [E01].", ["E01", "E02"], evidence)
+    assert not valid_grounded_prose("Cash deposits of ₹4,85,000.00 show SYN-A-002 structuring [E01, E02].", ["E01", "E02"], evidence)
+    assert not valid_grounded_prose("Recommend closing ALT-002 despite stale KYC [E01, E02].", ["E01", "E02"], evidence)
+
+    with client(app) as c:
+        for role, alert in (("l1", "ALT-001"), ("owner", None)):
+            csrf = login(c, role)
+            hi = ask(c, csrf, "Hello!", alert=alert)
+            assert hi["status"] == "local" and hi["items"][0]["label"] == "Greeting"
+            assert "ready to " in hi["narrative"]["direct"][0]["text"].lower()
+            thanks = ask(c, csrf, "Thank you", alert=alert, thread=hi["thread"])
+            assert thanks["status"] == "local" and "welcome" in thanks["narrative"]["direct"][0]["text"].lower()
+        csrf = login(c, "l1")
+        mixed = ask(c, csrf, "Hi, why was this alert generated?", alert="ALT-001")
+        assert mixed["tools"] == ["trigger", "gaps"]
+
+
+def test_groq_role_specific_prompts_prior_context_and_multi_source_guidance(app):
+    import httpx
+    from backend.conversation_providers import Groq
+
+    recorded = []
+    bad_number = {"flag": False}
+
+    def endpoint(req):
+        wire = json.loads(req.content)
+        sys_prompt = wire["messages"][0]["content"]
+        data = json.loads(wire["messages"][1]["content"])
+        recorded.append((data["role"], "selected" in data, sys_prompt, data))
+        if "selected" in data:
+            return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": encode({"verdict": "pass", "issues": []})}}]})
+        refs = [entry["id"] for entry in data["authorised_evidence"]]
+        if bad_number["flag"]:
+            prose = f"Deposits totalled INR 777777.00 [{refs[0]}]."
+        elif data.get("investigation_intent") == "guidance":
+            first, second = refs[0], refs[1] if len(refs) > 1 else refs[0]
+            prose = (
+                f"This review should combine the observed trigger with the customer's financial profile and recorded gaps [{first}].\n\n"
+                f"- Follow the verification policy before relying on incomplete records [{', '.join(refs[1:]) or second}]."
+            )
+        else:
+            prose = "This summary reflects the authorised records for the current request " + f"[{', '.join(refs)}]."
+        return httpx.Response(200, json={
+            "choices": [{"finish_reason": "stop", "message": {"content": encode({"references": refs, "lead": "direct", "prose": prose})}}],
+            "usage": {"prompt_tokens": 110, "completion_tokens": 45, "total_tokens": 155,
+                      "completion_tokens_details": {"reasoning_tokens": 8}},
+        })
+
+    app.state.mode = "live"
+    app.state.assistant_provider = Groq("stub", "openai/gpt-oss-20b", alias="primary", transport=httpx.MockTransport(endpoint))
+    with client(app) as c:
+        l1 = login(c, "l1")
+        p2 = opened(c, "ALT-002")
+        assert review(c, l1, "ALT-002", p2, "escalate").status_code == 200
+        p4 = opened(c, "ALT-004")
+        assert review(c, l1, "ALT-004", p4, "close").status_code == 200
+
+        overview = ask(c, l1, "Why was this alert generated?", alert="ALT-004")
+        assert overview["status"] == "verified"
+        assert "this summary reflects" in overview["narrative"]["direct"][0]["text"].lower()
+        assert "[E01]" not in overview["narrative"]["direct"][0]["text"]
+
+        guidance = ask(c, l1, "What should I verify next?", alert="ALT-004", thread=overview["thread"])
+        assert guidance["status"] == "verified"
+        assert set(guidance["tools"]) >= {"trigger", "profile", "relationships", "gaps", "policies"}
+        assert any(role == "l1" and not is_critic and "prior_turns" in d and d["prior_turns"]
+                   and "ALT-004" not in json.dumps(d) and "DOC-004" not in json.dumps(d)
+                   for role, is_critic, _, d in recorded)
+
+        bad_number["flag"] = True
+        rejected = ask(c, l1, "Why was this alert generated?", alert="ALT-004")
+        assert rejected["status"] == "fallback" and rejected["reason"] == "validation_failure"
+        assert "777777" not in str(rejected["narrative"])
+        bad_number["flag"] = False
+
+        for identity, alert_id, question, prompt_marker in (
+            ("l2", "ALT-002", "Show L1 handover rationale and related accounts", "L2 Investigation Copilot"),
+            ("qa", "ALT-004", "Replay the reviewed snapshot and compare rationale", "QA Review Copilot"),
+            ("cco", None, "Show backlog ageing and QA findings", "CCO Operations Copilot"),
+            ("owner", None, "How much estimated inference cost and token usage was recorded today?", "Agent Owner Copilot"),
+        ):
+            tok = login(c, identity)
+            ans = ask(c, tok, question, alert=alert_id)
+            assert ans["status"] == "verified", (identity, ans)
+            assert any(prompt_marker in sys_p for _, is_critic, sys_p, _ in recorded if not is_critic)
+
+
+def test_configuration_governance_runtime_metadata_distinguishes_groq_from_legacy_packs(app):
+    from backend.conversation_providers import Groq
+
+    app.state.mode = "live"
+    app.state.free_tier_declared = True
+    app.state.assistant_provider = Groq("stub", "openai/gpt-oss-20b", alias="primary")
+    with client(app) as c:
+        login(c, "owner")
+        cfg = c.get("/api/ops/configs").json()
+        rt = cfg["active_runtime"]
+        assert rt["provider"] == "Groq" and rt["model"] == "openai/gpt-oss-20b"
+        assert rt["contract"] == "workspace-v4" and rt["legacy_pack_model"] == "gemini-3.1-flash-lite"
+        assert cfg["versions"][0]["model"] == "gemini-3.1-flash-lite"
+        login(c, "risk")
+        oversight = c.get("/api/oversight").json()
+        assert oversight["active_runtime"]["model"] == "openai/gpt-oss-20b"
+        assert "analyst" not in oversight["versions"][0]
+
+
+def test_financial_semantics_validator_blocks_regressions_and_controlled_provider_defects(app):
+    import httpx
+    from backend.conversation_providers import Groq
+    from backend.conversation_response import valid_grounded_prose
+
+    alt1_evidence = [
+        {"id": "E01", "tool": "trigger", "label": "Vendor trigger", "text": "Rapid movement of funds", "safe": "Vendor trigger: Rapid movement of funds"},
+        {"id": "E02", "tool": "trigger", "label": "Vendor observed activity", "text": "412500.31", "safe": "Vendor observed activity: 412500.31"},
+        {"id": "E03", "tool": "trigger", "label": "Fictional vendor threshold", "text": "150000.00", "safe": "Fictional vendor threshold: 150000.00"},
+        {"id": "E04", "tool": "trigger", "label": "Threshold comparison",
+         "text": "Observed value (₹4,12,500.31) exceeded the fictional vendor threshold (₹1,50,000.00) by ₹2,62,500.31.",
+         "safe": "Observed value (₹4,12,500.31) exceeded the fictional vendor threshold (₹1,50,000.00) by ₹2,62,500.31."},
+        {"id": "E05", "tool": "trigger", "label": "Monitored activity",
+         "text": "The extract shows an incoming NEFT credit of INR 430000.20 at 2026-11-23T12:00:00+00:00, followed 8 hours later by an outgoing NEFT debit of INR 412500.31 at 2026-11-23T20:00:00+00:00.",
+         "safe": "The extract shows an incoming NEFT credit of ₹4,30,000.20 at 23 Nov 2026, 17:30 IST, followed 8 hours later by an outgoing NEFT debit of ₹4,12,500.31 at 24 Nov 2026, 01:30 IST."},
+        {"id": "E06", "tool": "gaps", "label": "Evidence limitations",
+         "text": "No recorded gap in the selected evidence pack.",
+         "safe": "No recorded gap in the selected evidence pack (reflects selected pack checks only; does not prove completeness)."},
+        {"id": "E07", "tool": "policies", "label": "AML Investigation SOP",
+         "text": "Verify the alert rule, review window, transaction cutoff and triggering activity.",
+         "safe": "Verify the alert rule, review window, transaction cutoff and triggering activity."},
+    ]
+    refs = [row["id"] for row in alt1_evidence]
+    good = (
+        "An incoming NEFT credit of ₹4,30,000.20 on 23 Nov 2026, 17:30 IST was followed 8 hours later by an outgoing NEFT debit of ₹4,12,500.31 on 24 Nov 2026, 01:30 IST [E01, E05]. "
+        "The observed value of ₹4,12,500.31 exceeded the ₹1,50,000.00 threshold by ₹2,62,500.31 [E02, E03, E04].\n\n"
+        "- No recorded gap appears in the selected pack, though this does not establish that counterparty details are complete; verify the alert rule and transaction cutoff under the SOP [E06, E07]."
+    )
+    assert valid_grounded_prose(good, refs, alt1_evidence, intent="guidance")
+    # Every regression & negative semantic control must be rejected
+    bad_cases = [
+        "The outgoing NEFT debit of ₹4,12,500.31 fell below the ₹1,50,000.00 threshold [E02, E03, E04].",
+        "The outgoing NEFT debit of ₹4,12,500.31 occurred on 23 Nov 2026, 01:30 IST and exceeded ₹1,50,000.00 [E02, E03, E05].",
+        "The incoming NEFT credit of ₹4,30,000.20 arrived at 17:30 without timezone label [E05].",
+        "An outgoing credit of ₹4,12,500.31 exceeded ₹1,50,000.00 [E02, E03, E05].",
+        "There is no recorded gap, so the evidence is complete [E06, E07].",
+        "The 8-hour timing confirms the same funds moved to the same counterparty [E05, E07].",
+        "Only the trigger of ₹4,12,500.31 exceeded ₹1,50,000.00 [E02, E03, E04].",  # omits guidance policies/gaps
+    ]
+    for bad in bad_cases:
+        assert not valid_grounded_prose(bad, refs, alt1_evidence, intent="guidance"), bad
+
+    # Controlled Groq provider negative tests: bad outputs must fall back cleanly, never verify
+    mode = {"case": "threshold_reversal"}
+
+    def controlled_endpoint(req):
+        wire = json.loads(req.content)
+        schema = wire["response_format"]["json_schema"]["schema"]
+        assert "minItems" not in json.dumps(schema) and "maxItems" not in json.dumps(schema)
+        data = json.loads(wire["messages"][1]["content"])
+        if "selected" in data:
+            return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": encode({"verdict": "pass", "issues": []})}}]})
+        ids = [entry["id"] for entry in data["authorised_evidence"]]
+        payloads = {
+            "threshold_reversal": {"references": ids, "lead": "direct", "prose": f"₹4,12,500.31 fell below the ₹1,50,000.00 threshold [{', '.join(ids)}]."},
+            "unsupported_ref": {"references": [*ids, "E99"], "lead": "direct", "prose": f"Unsupported reference [E99] [{ids[0]}]."},
+            "privacy_leak": {"references": ids, "lead": "direct", "prose": f"Account SYN-A-001 exceeded ₹1,50,000.00 [{', '.join(ids)}]."},
+            "prohibited_action": {"references": ids, "lead": "direct", "prose": f"Recommend escalating this suspicious activity and file an STR [{', '.join(ids)}]."},
+        }
+        return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": encode(payloads[mode["case"]])}}]})
+
+    app.state.mode = "live"
+    app.state.assistant_provider = Groq("stub", "openai/gpt-oss-20b", alias="primary", transport=httpx.MockTransport(controlled_endpoint))
+    with client(app) as c:
+        l1 = login(c, "l1")
+        for key in ("threshold_reversal", "unsupported_ref", "privacy_leak", "prohibited_action"):
+            mode["case"] = key
+            ans = ask(c, l1, "Can you check the issue and what needs to be done here?", alert="ALT-001")
+            assert ans["status"] == "fallback" and ans["reason"] == "validation_failure", (key, ans)
+            assert "exceeded" in ans["narrative"]["direct"][0]["text"]
+            assert "24 Nov 2026, 01:30 IST" in ans["narrative"]["direct"][0]["text"]
+            assert "fell below" not in str(ans["narrative"])
+
+
+def test_natural_language_multipart_broad_docs_and_like_for_like_comparisons(app):
+    with client(app) as c:
+        l1 = login(c, "l1")
+        greet = ask(c, l1, "Hi, can you help me investigate this?", alert="ALT-001")
+        assert greet["status"] == "local" and greet["tools"] == ["trigger", "gaps"]
+
+        multipart = ask(c, l1, "Can you check the issue and what needs to be done here?", alert="ALT-001")
+        assert set(multipart["tools"]) >= {"trigger", "gaps", "policies"}
+        assert "₹4,12,500.31" in multipart["narrative"]["direct"][0]["text"]
+
+        docs1 = ask(c, l1, "Can you grab the documents and summarise them if anything is missing?", alert="ALT-001")
+        assert set(docs1["tools"]) == {"documents", "gaps"}
+        assert {row["document"]["kind"] for row in docs1["items"] if row["document"]} >= {"kyc", "statement", "declaration"}
+
+        docs6 = ask(c, l1, "Can you check the documents and tell me what is missing?", alert="ALT-006")
+        assert set(docs6["tools"]) == {"documents", "gaps"}
+        assert {row["document"]["kind"] for row in docs6["items"] if row["document"]} == {
+            "business", "declaration", "ownership", "relationship", "statement", "policy"}
+        assert "no kyc pdf" in str(docs6["items"]).lower() or "missing" in str(docs6["items"]).lower()
+
+        cmp1 = ask(c, l1, "Is this unusual compared with earlier activity?", alert="ALT-001")
+        assert cmp1["tools"] == ["transactions"]
+        assert "Historical channel comparison" in str(cmp1["items"]) and "NEFT debit" in str(cmp1["items"])
+
+        cmp2 = ask(c, l1, "Is this unusual compared with earlier activity?", alert="ALT-002")
+        assert cmp2["tools"] == ["transactions"]
+        assert "Historical cash comparison" in str(cmp2["items"])
+
+        cmp4 = ask(c, l1, "How does it compare with historical activity?", alert="ALT-004")
+        assert cmp4["tools"] == ["transactions"]
+        assert "Dormancy historical comparison" in str(cmp4["items"])
+
+        inc1 = ask(c, l1, "Is this consistent with the customer's income?", alert="ALT-001")
+        assert "transactions" in inc1["tools"]
+        assert "Activity comparison with declaration" in str(inc1["items"])
+
+
+def test_secondary_groq_key_failover_and_temporal_within_clause_validation(app, tmp_path, monkeypatch):
+    import httpx
+    from backend.conversation_providers import Groq
+    from backend.conversation_response import valid_grounded_prose
+
+    # Temporal "fell within the 25-day review window" before "exceeded threshold" must pass,
+    # whereas "fell within the ₹1,50,000.00 threshold" remains blocked.
+    alt1_ev = [
+        {"id": "E01", "tool": "trigger", "label": "Window start (inclusive)", "text": "2026-11-01T00:00:00+00:00", "safe": "Window start: 01 Nov 2026, 05:30 IST"},
+        {"id": "E02", "tool": "trigger", "label": "Window end (exclusive)", "text": "2026-11-26T00:00:00+00:00", "safe": "Window end: 26 Nov 2026, 05:30 IST (25-day review window)"},
+        {"id": "E03", "tool": "trigger", "label": "Vendor observed activity", "text": "412500.31", "safe": "412500.31"},
+        {"id": "E04", "tool": "trigger", "label": "Fictional vendor threshold", "text": "150000.00", "safe": "150000.00"},
+        {"id": "E05", "tool": "trigger", "label": "Threshold comparison",
+         "text": "Observed value (INR 412,500.31) exceeded the fictional vendor threshold (INR 150,000.00) by INR 262,500.31.",
+         "safe": "Observed value (INR 412,500.31) exceeded the fictional vendor threshold (INR 150,000.00) by INR 262,500.31."},
+        {"id": "E06", "tool": "gaps", "label": "Evidence limitations",
+         "text": "No recorded gap in the selected evidence pack.",
+         "safe": "No recorded gap in the selected evidence pack (reflects selected pack checks only; does not prove completeness)."},
+    ]
+    valid_compound = (
+        "The observed outbound NEFT debit of INR 412,500.31 fell within the 25-day review window from 01 Nov 2026, 05:30 IST to 26 Nov 2026, 05:30 IST "
+        "and exceeded the fictional vendor threshold of INR 150,000.00 by INR 262,500.31 [E05]. "
+        "Within the selected evidence pack there is no recorded gap, though external completeness is unproven [E06]."
+    )
+    assert valid_grounded_prose(valid_compound, ["E01", "E02", "E03", "E04", "E05", "E06"], alt1_ev)
+    assert not valid_grounded_prose(
+        "The observed value of INR 412,500.31 fell within the INR 150,000.00 threshold [E03, E04, E05].",
+        ["E03", "E04", "E05"],
+        alt1_ev,
+    )
+
+    # Only an explicit invalid credential can switch keys. Output errors and rate limits stop.
+    seen = []
+    primary_errors = iter([(401,"invalid_api_key"),(400,"json_validate_failed"),(429,"rate_limit_exceeded")])
+
+    def endpoint(req):
+        auth = req.headers.get("authorization")
+        seen.append(auth)
+        wire = json.loads(req.content)
+        data = json.loads(wire["messages"][1]["content"])
+        if auth == "Bearer stub-primary":
+            code, reason = next(primary_errors)
+            return httpx.Response(
+                code,
+                headers={"retry-after":"30","x-ratelimit-remaining-tokens":"0"} if code==429 else {},
+                json={"error":{"code":reason}},
+            )
+        if "selected" in data:
+            return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": encode({"verdict": "pass", "issues": []})}}]})
+        refs = [entry["id"] for entry in data["authorised_evidence"]]
+        return httpx.Response(200, json={
+            "choices": [{"finish_reason": "stop", "message": {"content": encode({
+                "references": refs, "lead": "direct",
+                "prose": f"Observed value of INR 412,500.31 exceeded INR 150,000.00 by INR 262,500.31 within the 25-day review window [{', '.join(refs)}].",
+            })}}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 30, "total_tokens": 130,
+                      "completion_tokens_details": {"reasoning_tokens": 5}},
+        })
+
+    monkeypatch.setenv("HARBOURLINE_AI_MODE", "live")
+    monkeypatch.setenv("HARBOURLINE_ENV", "local-synthetic")
+    monkeypatch.setenv("DEMO_MODE", "true")
+    monkeypatch.setenv("HARBOURLINE_ASSISTANT_PROVIDER", "groq")
+    monkeypatch.setenv("HARBOURLINE_ASSISTANT_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setenv("HARBOURLINE_ASSISTANT_INPUT_USD_PER_MILLION", "0.075")
+    monkeypatch.setenv("HARBOURLINE_ASSISTANT_OUTPUT_USD_PER_MILLION", "0.30")
+    monkeypatch.setenv("GROQ_API_KEY", "stub-primary")
+    monkeypatch.setenv("GROQ_API_KEY_SECONDARY", "stub-secondary")
+    failover_app = create_app(tmp_path / "groq_secondary.sqlite", secret=b"secondary-test")
+    assert failover_app.state.assistant_provider.secondary() is not None
+    failover_app.state.assistant_provider = Groq(
+        "stub-primary", "openai/gpt-oss-20b", alias="primary",
+        secondary_key="stub-secondary", transport=httpx.MockTransport(endpoint),
+    )
+    with client(failover_app) as c:
+        l1 = login(c, "l1")
+        ans1 = ask(c, l1, "Why was this alert generated?", alert="ALT-001")
+        assert ans1["status"] == "verified"
+        ans2 = ask(c, l1, "What is the main issue?", alert="ALT-001")
+        assert ans2["status"] == "fallback" and ans2["reason"] == "provider_error"
+        for question in ("Explain why this alert was generated.","What is unusual?"):
+            answer = ask(c,l1,question,alert="ALT-001")
+            assert answer["status"]=="fallback" and answer["reason"]=="provider_rate_limit"
+        assert seen == ["Bearer stub-primary","Bearer stub-secondary","Bearer stub-primary","Bearer stub-primary"]
+        with connect(failover_app.state.db) as db:
+            aliases = [row[0] for row in db.execute("SELECT alias FROM assistant_calls ORDER BY rowid").fetchall()]
+            assert aliases == ["primary","secondary","primary","primary"]
+
+
+

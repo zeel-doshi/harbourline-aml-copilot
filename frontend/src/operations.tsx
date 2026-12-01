@@ -23,8 +23,14 @@ type Version = { id: number; model: string; digest: string; actor: string; at: s
 type Evaluation = { id: number; config: number; at: string; passed: number; decision: string | null; reason: string | null; revoked_at?: string; contract_digest?: string;
   results: { basis: string; checks: Record<string, boolean>; model_calls: number };
 };
+type RuntimeSummary = {
+  mode: string; provider: string; model: string | null; contract: string; agents: string[];
+  free_tier_declared: boolean; free_tier_confirmed: boolean; free_tier_status: string;
+  legacy_pack_model: string; prompt_management: string;
+};
 type Configs = { active: number; policy: string; choices?: { analyst: string[]; critic: string[] }; versions: Version[]; evaluations: Evaluation[];
   activations: { id: number; config: number; evaluation: number | null; actor: string; reason: string | null; at: string }[];
+  active_runtime?: RuntimeSummary;
 };
 type Metrics = { scope: string; alerts: number; reviewed: number; escalated: number; aged: number; oldest: number | null;
   assisted: number; median_seconds: number | null; interval_samples: number; target_minutes: number;
@@ -183,19 +189,36 @@ export function Configuration({ user }: { user: Session }) {
   return <>
     <PageTitle section={risk ? "Independent oversight" : owner ? "Agent operations" : "Bank governance"}
       title={risk ? "Model Risk & Evaluation" : "Configuration Governance"}
-      right={data && <Badge tone="mint">Version {data.active} active</Badge>}>
-      {risk ? "Inspect model versions, recorded synthetic checks and Compliance decisions." : "Evaluate immutable versions, record separate Compliance decisions and activate eligible configurations."}
+      right={data && <Badge tone="mint">Pack baseline v{data.active} active</Badge>}>
+      {risk ? "Inspect active Copilot runtime metadata, legacy model versions, synthetic checks and Compliance decisions." : "Inspect the active conversational Copilot runtime alongside immutable legacy evidence-pack governance (evaluation, separate Compliance decisions and activation)."}
     </PageTitle>
     <ErrorMessage message={error} />
     {notice && <p className="notice" role="status">{notice}</p>}
     {data && selected && <>
+      {data.active_runtime && <section className="panel padded stack">
+        <div className="section-title"><h2>Active Conversational Copilot Runtime</h2>
+          <Badge tone={data.active_runtime.mode === "live" ? "mint" : "cyan"}>
+            {data.active_runtime.provider}{data.active_runtime.model ? ` · ${data.active_runtime.model}` : ""}
+          </Badge></div>
+        <div className="filters plain">
+          <Badge tone="cyan">Mode: {readable(data.active_runtime.mode)}</Badge>
+          <Badge>Contract {data.active_runtime.contract}</Badge>
+          <Badge tone={data.active_runtime.free_tier_confirmed ? "mint" : "amber"}>
+            Free tier: {readable(data.active_runtime.free_tier_status)}
+          </Badge>
+          <Badge>Legacy pack model: {data.active_runtime.legacy_pack_model}</Badge>
+        </div>
+        <p className="muted">{data.active_runtime.prompt_management}</p>
+        <p className="muted">Logical agents: {data.active_runtime.agents.join(" · ")}</p>
+      </section>}
       <section className="panel padded">
-        <div className="section-title"><h2>Version Registry</h2>{owner && <button className="secondary" onClick={() => setDrafting(!drafting)}>{drafting ? "Cancel draft" : "New configuration"}</button>}</div>
+        <div className="section-title"><h2>Legacy Evidence-Pack Version Registry</h2>{owner && <button className="secondary" onClick={() => setDrafting(!drafting)}>{drafting ? "Cancel draft" : "New configuration"}</button>}</div>
+        <p className="muted">Versions 1..N govern legacy fixed evidence-pack synthesis ({selected.model}) and remain active for immutable versioning, regression checks, separate Compliance approval and rollback.</p>
         <div className="filters plain">
           <label>Version <select aria-label="Version" value={selected.id} onChange={(e) => { setVersion(Number(e.target.value)); setEvaluation(""); setReason(""); }}>
             {data.versions.map((item) => <option key={item.id} value={item.id}>Version {item.id}{item.id === data.active ? " · active" : ""}</option>)}
           </select></label>
-          <Badge tone="cyan">{selected.model}</Badge><Badge>Policy {data.policy}</Badge>
+          <Badge tone="cyan">{selected.model} (legacy pack)</Badge><Badge>Policy {data.policy}</Badge>
         </div>
         <p className="mono muted wrap">{selected.digest}</p>
         {selected.actor === "bootstrap" && <p className="notice warning">Local demonstration baseline. Independent approval is pending.</p>}
@@ -299,7 +322,7 @@ export function Oversight({ user }: { user: Session }) {
   return <>
     <PageTitle section="Independent oversight" title={user.id === "security" ? "InfoSec Control Evidence" : "Privacy & Minimisation"}
       right={<Badge tone="purple">Read-only</Badge>}>
-      {user.id === "security" ? "Review enforced access controls and redacted operational events." : "Inspect how the demo minimises evidence sent to Gemini."}
+      {user.id === "security" ? "Review enforced access controls and redacted operational events." : "Inspect how the demo minimises evidence sent to external models."}
     </PageTitle>
     <ErrorMessage message={error} />
     {data && <>
