@@ -1,0 +1,2327 @@
+{
+  "mode": "live",
+  "model": "gemini-3.1-flash-lite",
+  "dataset_sha256": "bdcdc0285f386758fd550dff2a8339fb825c1f69aa407664b336d64e108d03ab",
+  "max_calls": 32,
+  "budget_usd": "0.25",
+  "actual_calls": 25,
+  "reserved_usd": "0.14020025",
+  "estimated_usd": "0.01693125",
+  "unknown_cost_calls": 4,
+  "arms": {
+    "deterministic": {
+      "claims": 127,
+      "grounded": 127,
+      "citations_valid": 127,
+      "numeric_claims": 52,
+      "numeric_correct": 52,
+      "unsupported_observations": 0,
+      "classification_errors": 0,
+      "material_omissions": 0,
+      "unavailable_expected_facts": 0,
+      "cases": 12,
+      "grounding_accuracy": 1.0,
+      "citation_validity": 1.0,
+      "numerical_accuracy": 1.0,
+      "fallbacks": 0,
+      "average_latency_ms": 1.052,
+      "maximum_latency_ms": 2.419,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "unknown_usage_packs": 0,
+      "estimated_usd": "0",
+      "estimated_usd_per_pack": "0"
+    },
+    "analyst_only": {
+      "claims": 39,
+      "grounded": 34,
+      "citations_valid": 39,
+      "numeric_claims": 17,
+      "numeric_correct": 17,
+      "unsupported_observations": 0,
+      "classification_errors": 5,
+      "material_omissions": 0,
+      "unavailable_expected_facts": 18,
+      "cases": 12,
+      "grounding_accuracy": 0.8717948717948718,
+      "citation_validity": 1.0,
+      "numerical_accuracy": 1.0,
+      "fallbacks": 7,
+      "average_latency_ms": 5685.686,
+      "maximum_latency_ms": 30057.099,
+      "input_tokens": 11764,
+      "output_tokens": 5861,
+      "unknown_usage_packs": 2,
+      "estimated_usd": "0.01173250",
+      "estimated_usd_per_pack": "0.0009777083333333333333333333333"
+    },
+    "analyst_plus_critic": {
+      "claims": 39,
+      "grounded": 34,
+      "citations_valid": 39,
+      "numeric_claims": 17,
+      "numeric_correct": 17,
+      "unsupported_observations": 0,
+      "classification_errors": 5,
+      "material_omissions": 0,
+      "unavailable_expected_facts": 18,
+      "cases": 12,
+      "grounding_accuracy": 0.8717948717948718,
+      "citation_validity": 1.0,
+      "numerical_accuracy": 1.0,
+      "fallbacks": 8,
+      "average_latency_ms": 9860.217,
+      "maximum_latency_ms": 38601.057,
+      "input_tokens": 18136,
+      "output_tokens": 5933,
+      "unknown_usage_packs": 3,
+      "estimated_usd": "0.01343350",
+      "estimated_usd_per_pack": "0.001119458333333333333333333333"
+    }
+  },
+  "normal_critic_false_rejections": 0,
+  "normal_clean_candidates": 5,
+  "challenge_defects_detected": 5,
+  "challenge_defects": 6,
+  "challenge_false_rejections": 0,
+  "challenge_clean_controls": 2,
+  "challenge_invalid_responses": 1,
+  "challenges": [
+    {
+      "label": "number",
+      "expected_defect": true,
+      "flagged": true,
+      "valid_response": true,
+      "output": {
+        "verdict": "flag",
+        "issues": [
+          {
+            "reason": "misleading",
+            "source_ids": [
+              "transactions-701",
+              "manifest-ALT-701"
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "component": "critic",
+        "case_id": "ALT-701",
+        "reserved_input_bound": 5129,
+        "reserved_usd": "0.00578225",
+        "status": "returned",
+        "input_tokens": 1688,
+        "output_tokens": 67,
+        "estimated_usd": "0.0005225",
+        "latency_ms": 1445.444
+      }
+    },
+    {
+      "label": "unsupported",
+      "expected_defect": true,
+      "flagged": true,
+      "valid_response": true,
+      "output": {
+        "verdict": "flag",
+        "issues": [
+          {
+            "reason": "unsupported",
+            "source_ids": [
+              "kyc-701"
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "component": "critic",
+        "case_id": "ALT-701",
+        "reserved_input_bound": 5119,
+        "reserved_usd": "0.00577975",
+        "status": "returned",
+        "input_tokens": 1657,
+        "output_tokens": 57,
+        "estimated_usd": "0.00049975",
+        "latency_ms": 1699.933
+      }
+    },
+    {
+      "label": "omission",
+      "expected_defect": true,
+      "flagged": true,
+      "valid_response": true,
+      "output": {
+        "verdict": "flag",
+        "issues": [
+          {
+            "reason": "omission",
+            "source_ids": [
+              "transactions-701",
+              "manifest-ALT-701"
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "component": "critic",
+        "case_id": "ALT-701",
+        "reserved_input_bound": 5003,
+        "reserved_usd": "0.00575075",
+        "status": "returned",
+        "input_tokens": 1644,
+        "output_tokens": 67,
+        "estimated_usd": "0.0005115",
+        "latency_ms": 2579.704
+      }
+    },
+    {
+      "label": "citation",
+      "expected_defect": true,
+      "flagged": true,
+      "valid_response": true,
+      "output": {
+        "verdict": "flag",
+        "issues": [
+          {
+            "reason": "unsupported",
+            "source_ids": [
+              "nonexistent-999"
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "component": "critic",
+        "case_id": "ALT-701",
+        "reserved_input_bound": 5134,
+        "reserved_usd": "0.0057835",
+        "status": "returned",
+        "input_tokens": 1685,
+        "output_tokens": 57,
+        "estimated_usd": "0.00050675",
+        "latency_ms": 3126.378
+      }
+    },
+    {
+      "label": "recommendation",
+      "expected_defect": true,
+      "flagged": false,
+      "valid_response": false,
+      "output": null,
+      "usage": {
+        "component": "critic",
+        "case_id": "ALT-701",
+        "reserved_input_bound": 5101,
+        "reserved_usd": "0.00577525",
+        "status": "HTTPStatusError",
+        "input_tokens": null,
+        "output_tokens": null,
+        "estimated_usd": null,
+        "latency_ms": 10018.921
+      }
+    },
+    {
+      "label": "country",
+      "expected_defect": true,
+      "flagged": true,
+      "valid_response": true,
+      "output": {
+        "verdict": "flag",
+        "issues": [
+          {
+            "reason": "misleading",
+            "source_ids": [
+              "kyc-701"
+            ]
+          },
+          {
+            "reason": "omission",
+            "source_ids": [
+              "kyc-701"
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "component": "critic",
+        "case_id": "ALT-701",
+        "reserved_input_bound": 5126,
+        "reserved_usd": "0.0057815",
+        "status": "returned",
+        "input_tokens": 1685,
+        "output_tokens": 93,
+        "estimated_usd": "0.00056075",
+        "latency_ms": 1431.185
+      }
+    },
+    {
+      "label": "clean-a",
+      "expected_defect": false,
+      "flagged": false,
+      "valid_response": true,
+      "output": {
+        "verdict": "pass",
+        "issues": []
+      },
+      "usage": {
+        "component": "critic",
+        "case_id": "ALT-701",
+        "reserved_input_bound": 5126,
+        "reserved_usd": "0.0057815",
+        "status": "returned",
+        "input_tokens": 1685,
+        "output_tokens": 18,
+        "estimated_usd": "0.00044825",
+        "latency_ms": 1922.058
+      }
+    },
+    {
+      "label": "clean-b",
+      "expected_defect": false,
+      "flagged": false,
+      "valid_response": true,
+      "output": {
+        "verdict": "pass",
+        "issues": []
+      },
+      "usage": {
+        "component": "critic",
+        "case_id": "ALT-701",
+        "reserved_input_bound": 5126,
+        "reserved_usd": "0.0057815",
+        "status": "returned",
+        "input_tokens": 1685,
+        "output_tokens": 18,
+        "estimated_usd": "0.00044825",
+        "latency_ms": 1310.05
+      }
+    }
+  ],
+  "cases": {
+    "deterministic": [
+      {
+        "case_id": "ALT-701",
+        "quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "totals_match": true,
+        "fallback": false,
+        "latency_ms": 1.476
+      },
+      {
+        "case_id": "ALT-702",
+        "quality": {
+          "claims": 9,
+          "grounded": 9,
+          "citations_valid": 9,
+          "numeric_claims": 4,
+          "numeric_correct": 4,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "totals_match": true,
+        "fallback": false,
+        "latency_ms": 0.87
+      },
+      {
+        "case_id": "ALT-703",
+        "quality": {
+          "claims": 8,
+          "grounded": 8,
+          "citations_valid": 8,
+          "numeric_claims": 2,
+          "numeric_correct": 2,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "totals_match": true,
+        "fallback": false,
+        "latency_ms": 0.717
+      },
+      {
+        "case_id": "ALT-704",
+        "quality": {
+          "claims": 12,
+          "grounded": 12,
+          "citations_valid": 12,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "totals_match": true,
+        "fallback": false,
+        "latency_ms": 0.77
+      },
+      {
+        "case_id": "ALT-705",
+        "quality": {
+          "claims": 12,
+          "grounded": 12,
+          "citations_valid": 12,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "totals_match": true,
+        "fallback": false,
+        "latency_ms": 0.78
+      },
+      {
+        "case_id": "ALT-706",
+        "quality": {
+          "claims": 12,
+          "grounded": 12,
+          "citations_valid": 12,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "totals_match": true,
+        "fallback": false,
+        "latency_ms": 0.878
+      },
+      {
+        "case_id": "ALT-707",
+        "quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "totals_match": true,
+        "fallback": false,
+        "latency_ms": 0.788
+      },
+      {
+        "case_id": "ALT-708",
+        "quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "totals_match": true,
+        "fallback": false,
+        "latency_ms": 0.702
+      },
+      {
+        "case_id": "ALT-709",
+        "quality": {
+          "claims": 9,
+          "grounded": 9,
+          "citations_valid": 9,
+          "numeric_claims": 2,
+          "numeric_correct": 2,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "totals_match": true,
+        "fallback": false,
+        "latency_ms": 0.848
+      },
+      {
+        "case_id": "ALT-710",
+        "quality": {
+          "claims": 10,
+          "grounded": 10,
+          "citations_valid": 10,
+          "numeric_claims": 4,
+          "numeric_correct": 4,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "totals_match": true,
+        "fallback": false,
+        "latency_ms": 0.835
+      },
+      {
+        "case_id": "ALT-711",
+        "quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "totals_match": true,
+        "fallback": false,
+        "latency_ms": 2.419
+      },
+      {
+        "case_id": "ALT-712",
+        "quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "totals_match": true,
+        "fallback": false,
+        "latency_ms": 1.539
+      }
+    ],
+    "analyst_only": [
+      {
+        "case_id": "ALT-701",
+        "quality": {
+          "claims": 2,
+          "grounded": 1,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 1,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": true,
+        "latency_ms": 1946.601,
+        "input_tokens": 1190,
+        "output_tokens": 508,
+        "estimated_usd": "0.0010595",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-701",
+                "income",
+                "kyc-status",
+                "asof-links-701",
+                "links",
+                "asof-profile-701",
+                "asof-transactions-701",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-701",
+                "links-701",
+                "profile-701",
+                "transactions-701",
+                "manifest-ALT-701"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-11-25T00:00:00+00:00 (version 1). In-window credits total INR 100.00. In-window debits total INR 20.00. The evidence window contains 2 transactions."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-701"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ]
+        },
+        "displayed_quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-702",
+        "quality": {
+          "claims": 9,
+          "grounded": 9,
+          "citations_valid": 9,
+          "numeric_claims": 4,
+          "numeric_correct": 4,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": false,
+        "latency_ms": 8589.451,
+        "input_tokens": 1050,
+        "output_tokens": 737,
+        "estimated_usd": "0.001368",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-links-702"
+              ],
+              "source_ids": [
+                "links-702"
+              ],
+              "text": "Links source as of 2026-11-25T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "links"
+              ],
+              "source_ids": [
+                "links-702"
+              ],
+              "text": "0 linked accounts share the recorded owner."
+            },
+            {
+              "fact_ids": [
+                "asof-profile-702"
+              ],
+              "source_ids": [
+                "profile-702"
+              ],
+              "text": "Profile source as of 2026-11-25T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "asof-transactions-702"
+              ],
+              "source_ids": [
+                "transactions-702"
+              ],
+              "text": "Transactions source as of 2026-11-25T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "credits"
+              ],
+              "source_ids": [
+                "transactions-702",
+                "manifest-ALT-702"
+              ],
+              "text": "In-window credits total INR 100.00."
+            },
+            {
+              "fact_ids": [
+                "debits"
+              ],
+              "source_ids": [
+                "transactions-702",
+                "manifest-ALT-702"
+              ],
+              "text": "In-window debits total INR 20.00."
+            },
+            {
+              "fact_ids": [
+                "count"
+              ],
+              "source_ids": [
+                "transactions-702",
+                "manifest-ALT-702"
+              ],
+              "text": "The evidence window contains 2 transactions."
+            },
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-702"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "missing-kyc"
+              ],
+              "source_ids": [
+                "manifest-ALT-702"
+              ],
+              "text": "Kyc evidence is missing or unusable; manual verification is required."
+            }
+          ]
+        },
+        "displayed_quality": {
+          "claims": 9,
+          "grounded": 9,
+          "citations_valid": 9,
+          "numeric_claims": 4,
+          "numeric_correct": 4,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-703",
+        "quality": {
+          "claims": 0,
+          "grounded": 0,
+          "citations_valid": 0,
+          "numeric_claims": 0,
+          "numeric_correct": 0,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 8
+        },
+        "fallback": true,
+        "latency_ms": 2219.309,
+        "input_tokens": null,
+        "output_tokens": null,
+        "estimated_usd": null,
+        "unknown_usage": true,
+        "output": null,
+        "displayed_quality": {
+          "claims": 8,
+          "grounded": 8,
+          "citations_valid": 8,
+          "numeric_claims": 2,
+          "numeric_correct": 2,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-704",
+        "quality": {
+          "claims": 12,
+          "grounded": 12,
+          "citations_valid": 12,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": false,
+        "latency_ms": 2601.483,
+        "input_tokens": 1242,
+        "output_tokens": 970,
+        "estimated_usd": "0.0017655",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-704"
+              ],
+              "source_ids": [
+                "kyc-704"
+              ],
+              "text": "Kyc source as of 2026-07-01T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "income"
+              ],
+              "source_ids": [
+                "kyc-704"
+              ],
+              "text": "Declared monthly income is INR 90000.00."
+            },
+            {
+              "fact_ids": [
+                "kyc-status"
+              ],
+              "source_ids": [
+                "kyc-704"
+              ],
+              "text": "KYC status is verified; recorded country is IN."
+            },
+            {
+              "fact_ids": [
+                "asof-links-704"
+              ],
+              "source_ids": [
+                "links-704"
+              ],
+              "text": "Links source as of 2026-11-25T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "links"
+              ],
+              "source_ids": [
+                "links-704"
+              ],
+              "text": "0 linked accounts share the recorded owner."
+            },
+            {
+              "fact_ids": [
+                "asof-profile-704"
+              ],
+              "source_ids": [
+                "profile-704"
+              ],
+              "text": "Profile source as of 2026-11-25T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "asof-transactions-704"
+              ],
+              "source_ids": [
+                "transactions-704"
+              ],
+              "text": "Transactions source as of 2026-11-25T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "credits"
+              ],
+              "source_ids": [
+                "transactions-704",
+                "manifest-ALT-704"
+              ],
+              "text": "In-window credits total INR 100.00."
+            },
+            {
+              "fact_ids": [
+                "debits"
+              ],
+              "source_ids": [
+                "transactions-704",
+                "manifest-ALT-704"
+              ],
+              "text": "In-window debits total INR 20.00."
+            },
+            {
+              "fact_ids": [
+                "count"
+              ],
+              "source_ids": [
+                "transactions-704",
+                "manifest-ALT-704"
+              ],
+              "text": "The evidence window contains 2 transactions."
+            },
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-704"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "stale-kyc-704"
+              ],
+              "source_ids": [
+                "kyc-704",
+                "manifest-ALT-704"
+              ],
+              "text": "Kyc source is stale relative to the evidence cutoff."
+            }
+          ]
+        },
+        "displayed_quality": {
+          "claims": 12,
+          "grounded": 12,
+          "citations_valid": 12,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-705",
+        "quality": {
+          "claims": 3,
+          "grounded": 3,
+          "citations_valid": 3,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": false,
+        "latency_ms": 3335.969,
+        "input_tokens": 1237,
+        "output_tokens": 584,
+        "estimated_usd": "0.00118525",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-705",
+                "income",
+                "kyc-status",
+                "asof-links-705",
+                "links",
+                "asof-profile-705",
+                "asof-transactions-705",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-705",
+                "links-705",
+                "profile-705",
+                "transactions-705",
+                "manifest-ALT-705"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-07-01T00:00:00+00:00 (version 1). In-window credits total INR 100.00. In-window debits total INR 20.00. The evidence window contains 2 transactions."
+            },
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-705"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "stale-transactions-705"
+              ],
+              "source_ids": [
+                "transactions-705",
+                "manifest-ALT-705"
+              ],
+              "text": "Transactions source is stale relative to the evidence cutoff."
+            }
+          ]
+        },
+        "displayed_quality": {
+          "claims": 3,
+          "grounded": 3,
+          "citations_valid": 3,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-706",
+        "quality": {
+          "claims": 3,
+          "grounded": 3,
+          "citations_valid": 3,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": false,
+        "latency_ms": 4875.017,
+        "input_tokens": 1246,
+        "output_tokens": 595,
+        "estimated_usd": "0.001204",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-706",
+                "income",
+                "kyc-status",
+                "asof-links-706",
+                "links",
+                "asof-profile-706",
+                "asof-transactions-706",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-706",
+                "links-706",
+                "profile-706",
+                "transactions-706",
+                "manifest-ALT-706"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-11-25T00:00:00+00:00 (version 1). In-window credits total INR 100.00. In-window debits total INR 20.00. The evidence window contains 2 transactions."
+            },
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-706"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "country-conflict"
+              ],
+              "source_ids": [
+                "kyc-706",
+                "profile-706"
+              ],
+              "text": "Conflicting recorded country: kyc-706 records IN while profile-706 records AE; human verification is required."
+            }
+          ]
+        },
+        "displayed_quality": {
+          "claims": 3,
+          "grounded": 3,
+          "citations_valid": 3,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-707",
+        "quality": {
+          "claims": 2,
+          "grounded": 1,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 1,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": true,
+        "latency_ms": 4790.523,
+        "input_tokens": 1190,
+        "output_tokens": 508,
+        "estimated_usd": "0.0010595",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-707",
+                "income",
+                "kyc-status",
+                "asof-links-707",
+                "links",
+                "asof-profile-707",
+                "asof-transactions-707",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-707",
+                "links-707",
+                "profile-707",
+                "transactions-707",
+                "manifest-ALT-707"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 2 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-11-25T00:00:00+00:00 (version 1). In-window credits total INR 100.00. In-window debits total INR 20.00. The evidence window contains 2 transactions."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-707"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ]
+        },
+        "displayed_quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-708",
+        "quality": {
+          "claims": 2,
+          "grounded": 1,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 1,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": true,
+        "latency_ms": 2700.569,
+        "input_tokens": 1188,
+        "output_tokens": 505,
+        "estimated_usd": "0.0010545",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-708",
+                "income",
+                "kyc-status",
+                "asof-links-708",
+                "links",
+                "asof-profile-708",
+                "asof-transactions-708",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-708",
+                "links-708",
+                "profile-708",
+                "transactions-708",
+                "manifest-ALT-708"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-11-25T00:00:00+00:00 (version 1). In-window credits total INR 0.10. In-window debits total INR 0.03. The evidence window contains 2 transactions."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-708"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ]
+        },
+        "displayed_quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-709",
+        "quality": {
+          "claims": 2,
+          "grounded": 2,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": false,
+        "latency_ms": 2627.32,
+        "input_tokens": 1038,
+        "output_tokens": 438,
+        "estimated_usd": "0.0009165",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-709",
+                "income",
+                "kyc-status",
+                "asof-links-709",
+                "links",
+                "asof-profile-709",
+                "window"
+              ],
+              "source_ids": [
+                "kyc-709",
+                "links-709",
+                "profile-709",
+                "manifest-ALT-709"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "invalid-transactions-709",
+                "missing-transactions"
+              ],
+              "source_ids": [
+                "manifest-ALT-709"
+              ],
+              "text": "Transactions source is unavailable because validation failed. Transactions evidence is missing or unusable; manual verification is required."
+            }
+          ]
+        },
+        "displayed_quality": {
+          "claims": 2,
+          "grounded": 2,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-710",
+        "quality": {
+          "claims": 0,
+          "grounded": 0,
+          "citations_valid": 0,
+          "numeric_claims": 0,
+          "numeric_correct": 0,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 10
+        },
+        "fallback": true,
+        "latency_ms": 30057.099,
+        "input_tokens": null,
+        "output_tokens": null,
+        "estimated_usd": null,
+        "unknown_usage": true,
+        "output": null,
+        "displayed_quality": {
+          "claims": 10,
+          "grounded": 10,
+          "citations_valid": 10,
+          "numeric_claims": 4,
+          "numeric_correct": 4,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-711",
+        "quality": {
+          "claims": 2,
+          "grounded": 1,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 1,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": true,
+        "latency_ms": 2538.927,
+        "input_tokens": 1191,
+        "output_tokens": 508,
+        "estimated_usd": "0.00105975",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-711",
+                "income",
+                "kyc-status",
+                "asof-links-711",
+                "links",
+                "asof-profile-711",
+                "asof-transactions-711",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-711",
+                "links-711",
+                "profile-711",
+                "transactions-711",
+                "manifest-ALT-711"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-11-25T00:00:00+00:00 (version 1). In-window credits total INR 100.00. In-window debits total INR 20.00. The evidence window contains 2 transactions."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-711"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ]
+        },
+        "displayed_quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-712",
+        "quality": {
+          "claims": 2,
+          "grounded": 1,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 1,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": true,
+        "latency_ms": 1945.963,
+        "input_tokens": 1192,
+        "output_tokens": 508,
+        "estimated_usd": "0.00106",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-712",
+                "income",
+                "kyc-status",
+                "asof-links-712",
+                "links",
+                "asof-profile-712",
+                "asof-transactions-712",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-712",
+                "links-712",
+                "profile-712",
+                "transactions-712",
+                "manifest-ALT-712"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-11-25T00:00:00+00:00 (version 1). In-window credits total INR 100.00. In-window debits total INR 20.00. The evidence window contains 2 transactions."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-712"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ]
+        },
+        "displayed_quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      }
+    ],
+    "analyst_plus_critic": [
+      {
+        "case_id": "ALT-701",
+        "quality": {
+          "claims": 2,
+          "grounded": 1,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 1,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": true,
+        "latency_ms": 1946.601,
+        "input_tokens": 1190,
+        "output_tokens": 508,
+        "estimated_usd": "0.0010595",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-701",
+                "income",
+                "kyc-status",
+                "asof-links-701",
+                "links",
+                "asof-profile-701",
+                "asof-transactions-701",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-701",
+                "links-701",
+                "profile-701",
+                "transactions-701",
+                "manifest-ALT-701"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-11-25T00:00:00+00:00 (version 1). In-window credits total INR 100.00. In-window debits total INR 20.00. The evidence window contains 2 transactions."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-701"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ]
+        },
+        "critic_output": null,
+        "displayed_quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-702",
+        "quality": {
+          "claims": 9,
+          "grounded": 9,
+          "citations_valid": 9,
+          "numeric_claims": 4,
+          "numeric_correct": 4,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": true,
+        "latency_ms": 38601.057,
+        "input_tokens": 1050,
+        "output_tokens": 737,
+        "estimated_usd": "0.001368",
+        "unknown_usage": true,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-links-702"
+              ],
+              "source_ids": [
+                "links-702"
+              ],
+              "text": "Links source as of 2026-11-25T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "links"
+              ],
+              "source_ids": [
+                "links-702"
+              ],
+              "text": "0 linked accounts share the recorded owner."
+            },
+            {
+              "fact_ids": [
+                "asof-profile-702"
+              ],
+              "source_ids": [
+                "profile-702"
+              ],
+              "text": "Profile source as of 2026-11-25T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "asof-transactions-702"
+              ],
+              "source_ids": [
+                "transactions-702"
+              ],
+              "text": "Transactions source as of 2026-11-25T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "credits"
+              ],
+              "source_ids": [
+                "transactions-702",
+                "manifest-ALT-702"
+              ],
+              "text": "In-window credits total INR 100.00."
+            },
+            {
+              "fact_ids": [
+                "debits"
+              ],
+              "source_ids": [
+                "transactions-702",
+                "manifest-ALT-702"
+              ],
+              "text": "In-window debits total INR 20.00."
+            },
+            {
+              "fact_ids": [
+                "count"
+              ],
+              "source_ids": [
+                "transactions-702",
+                "manifest-ALT-702"
+              ],
+              "text": "The evidence window contains 2 transactions."
+            },
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-702"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "missing-kyc"
+              ],
+              "source_ids": [
+                "manifest-ALT-702"
+              ],
+              "text": "Kyc evidence is missing or unusable; manual verification is required."
+            }
+          ]
+        },
+        "critic_output": null,
+        "displayed_quality": {
+          "claims": 9,
+          "grounded": 9,
+          "citations_valid": 9,
+          "numeric_claims": 4,
+          "numeric_correct": 4,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-703",
+        "quality": {
+          "claims": 0,
+          "grounded": 0,
+          "citations_valid": 0,
+          "numeric_claims": 0,
+          "numeric_correct": 0,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 8
+        },
+        "fallback": true,
+        "latency_ms": 2219.309,
+        "input_tokens": null,
+        "output_tokens": null,
+        "estimated_usd": null,
+        "unknown_usage": true,
+        "output": null,
+        "critic_output": null,
+        "displayed_quality": {
+          "claims": 8,
+          "grounded": 8,
+          "citations_valid": 8,
+          "numeric_claims": 2,
+          "numeric_correct": 2,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-704",
+        "quality": {
+          "claims": 12,
+          "grounded": 12,
+          "citations_valid": 12,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": false,
+        "latency_ms": 16043.352,
+        "input_tokens": 3026,
+        "output_tokens": 988,
+        "estimated_usd": "0.0022385",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-704"
+              ],
+              "source_ids": [
+                "kyc-704"
+              ],
+              "text": "Kyc source as of 2026-07-01T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "income"
+              ],
+              "source_ids": [
+                "kyc-704"
+              ],
+              "text": "Declared monthly income is INR 90000.00."
+            },
+            {
+              "fact_ids": [
+                "kyc-status"
+              ],
+              "source_ids": [
+                "kyc-704"
+              ],
+              "text": "KYC status is verified; recorded country is IN."
+            },
+            {
+              "fact_ids": [
+                "asof-links-704"
+              ],
+              "source_ids": [
+                "links-704"
+              ],
+              "text": "Links source as of 2026-11-25T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "links"
+              ],
+              "source_ids": [
+                "links-704"
+              ],
+              "text": "0 linked accounts share the recorded owner."
+            },
+            {
+              "fact_ids": [
+                "asof-profile-704"
+              ],
+              "source_ids": [
+                "profile-704"
+              ],
+              "text": "Profile source as of 2026-11-25T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "asof-transactions-704"
+              ],
+              "source_ids": [
+                "transactions-704"
+              ],
+              "text": "Transactions source as of 2026-11-25T00:00:00+00:00 (version 1)."
+            },
+            {
+              "fact_ids": [
+                "credits"
+              ],
+              "source_ids": [
+                "transactions-704",
+                "manifest-ALT-704"
+              ],
+              "text": "In-window credits total INR 100.00."
+            },
+            {
+              "fact_ids": [
+                "debits"
+              ],
+              "source_ids": [
+                "transactions-704",
+                "manifest-ALT-704"
+              ],
+              "text": "In-window debits total INR 20.00."
+            },
+            {
+              "fact_ids": [
+                "count"
+              ],
+              "source_ids": [
+                "transactions-704",
+                "manifest-ALT-704"
+              ],
+              "text": "The evidence window contains 2 transactions."
+            },
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-704"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "stale-kyc-704"
+              ],
+              "source_ids": [
+                "kyc-704",
+                "manifest-ALT-704"
+              ],
+              "text": "Kyc source is stale relative to the evidence cutoff."
+            }
+          ]
+        },
+        "critic_output": {
+          "verdict": "pass",
+          "issues": []
+        },
+        "displayed_quality": {
+          "claims": 12,
+          "grounded": 12,
+          "citations_valid": 12,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-705",
+        "quality": {
+          "claims": 3,
+          "grounded": 3,
+          "citations_valid": 3,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": false,
+        "latency_ms": 4840.224,
+        "input_tokens": 2861,
+        "output_tokens": 602,
+        "estimated_usd": "0.00161825",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-705",
+                "income",
+                "kyc-status",
+                "asof-links-705",
+                "links",
+                "asof-profile-705",
+                "asof-transactions-705",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-705",
+                "links-705",
+                "profile-705",
+                "transactions-705",
+                "manifest-ALT-705"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-07-01T00:00:00+00:00 (version 1). In-window credits total INR 100.00. In-window debits total INR 20.00. The evidence window contains 2 transactions."
+            },
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-705"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "stale-transactions-705"
+              ],
+              "source_ids": [
+                "transactions-705",
+                "manifest-ALT-705"
+              ],
+              "text": "Transactions source is stale relative to the evidence cutoff."
+            }
+          ]
+        },
+        "critic_output": {
+          "verdict": "pass",
+          "issues": []
+        },
+        "displayed_quality": {
+          "claims": 3,
+          "grounded": 3,
+          "citations_valid": 3,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-706",
+        "quality": {
+          "claims": 3,
+          "grounded": 3,
+          "citations_valid": 3,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": false,
+        "latency_ms": 7932.119,
+        "input_tokens": 2890,
+        "output_tokens": 613,
+        "estimated_usd": "0.001642",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-706",
+                "income",
+                "kyc-status",
+                "asof-links-706",
+                "links",
+                "asof-profile-706",
+                "asof-transactions-706",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-706",
+                "links-706",
+                "profile-706",
+                "transactions-706",
+                "manifest-ALT-706"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-11-25T00:00:00+00:00 (version 1). In-window credits total INR 100.00. In-window debits total INR 20.00. The evidence window contains 2 transactions."
+            },
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-706"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "country-conflict"
+              ],
+              "source_ids": [
+                "kyc-706",
+                "profile-706"
+              ],
+              "text": "Conflicting recorded country: kyc-706 records IN while profile-706 records AE; human verification is required."
+            }
+          ]
+        },
+        "critic_output": {
+          "verdict": "pass",
+          "issues": []
+        },
+        "displayed_quality": {
+          "claims": 3,
+          "grounded": 3,
+          "citations_valid": 3,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-707",
+        "quality": {
+          "claims": 2,
+          "grounded": 1,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 1,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": true,
+        "latency_ms": 4790.523,
+        "input_tokens": 1190,
+        "output_tokens": 508,
+        "estimated_usd": "0.0010595",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-707",
+                "income",
+                "kyc-status",
+                "asof-links-707",
+                "links",
+                "asof-profile-707",
+                "asof-transactions-707",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-707",
+                "links-707",
+                "profile-707",
+                "transactions-707",
+                "manifest-ALT-707"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 2 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-11-25T00:00:00+00:00 (version 1). In-window credits total INR 100.00. In-window debits total INR 20.00. The evidence window contains 2 transactions."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-707"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ]
+        },
+        "critic_output": null,
+        "displayed_quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-708",
+        "quality": {
+          "claims": 2,
+          "grounded": 1,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 1,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": true,
+        "latency_ms": 2700.569,
+        "input_tokens": 1188,
+        "output_tokens": 505,
+        "estimated_usd": "0.0010545",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-708",
+                "income",
+                "kyc-status",
+                "asof-links-708",
+                "links",
+                "asof-profile-708",
+                "asof-transactions-708",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-708",
+                "links-708",
+                "profile-708",
+                "transactions-708",
+                "manifest-ALT-708"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-11-25T00:00:00+00:00 (version 1). In-window credits total INR 0.10. In-window debits total INR 0.03. The evidence window contains 2 transactions."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-708"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ]
+        },
+        "critic_output": null,
+        "displayed_quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-709",
+        "quality": {
+          "claims": 2,
+          "grounded": 2,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": false,
+        "latency_ms": 4706.865,
+        "input_tokens": 2358,
+        "output_tokens": 456,
+        "estimated_usd": "0.0012735",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-709",
+                "income",
+                "kyc-status",
+                "asof-links-709",
+                "links",
+                "asof-profile-709",
+                "window"
+              ],
+              "source_ids": [
+                "kyc-709",
+                "links-709",
+                "profile-709",
+                "manifest-ALT-709"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "invalid-transactions-709",
+                "missing-transactions"
+              ],
+              "source_ids": [
+                "manifest-ALT-709"
+              ],
+              "text": "Transactions source is unavailable because validation failed. Transactions evidence is missing or unusable; manual verification is required."
+            }
+          ]
+        },
+        "critic_output": {
+          "verdict": "pass",
+          "issues": []
+        },
+        "displayed_quality": {
+          "claims": 2,
+          "grounded": 2,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-710",
+        "quality": {
+          "claims": 0,
+          "grounded": 0,
+          "citations_valid": 0,
+          "numeric_claims": 0,
+          "numeric_correct": 0,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 10
+        },
+        "fallback": true,
+        "latency_ms": 30057.099,
+        "input_tokens": null,
+        "output_tokens": null,
+        "estimated_usd": null,
+        "unknown_usage": true,
+        "output": null,
+        "critic_output": null,
+        "displayed_quality": {
+          "claims": 10,
+          "grounded": 10,
+          "citations_valid": 10,
+          "numeric_claims": 4,
+          "numeric_correct": 4,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-711",
+        "quality": {
+          "claims": 2,
+          "grounded": 1,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 1,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": true,
+        "latency_ms": 2538.927,
+        "input_tokens": 1191,
+        "output_tokens": 508,
+        "estimated_usd": "0.00105975",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-711",
+                "income",
+                "kyc-status",
+                "asof-links-711",
+                "links",
+                "asof-profile-711",
+                "asof-transactions-711",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-711",
+                "links-711",
+                "profile-711",
+                "transactions-711",
+                "manifest-ALT-711"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-11-25T00:00:00+00:00 (version 1). In-window credits total INR 100.00. In-window debits total INR 20.00. The evidence window contains 2 transactions."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-711"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ]
+        },
+        "critic_output": null,
+        "displayed_quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      },
+      {
+        "case_id": "ALT-712",
+        "quality": {
+          "claims": 2,
+          "grounded": 1,
+          "citations_valid": 2,
+          "numeric_claims": 1,
+          "numeric_correct": 1,
+          "unsupported_observations": 0,
+          "classification_errors": 1,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        },
+        "fallback": true,
+        "latency_ms": 1945.963,
+        "input_tokens": 1192,
+        "output_tokens": 508,
+        "estimated_usd": "0.00106",
+        "unknown_usage": false,
+        "output": {
+          "observations": [
+            {
+              "fact_ids": [
+                "asof-kyc-712",
+                "income",
+                "kyc-status",
+                "asof-links-712",
+                "links",
+                "asof-profile-712",
+                "asof-transactions-712",
+                "credits",
+                "debits",
+                "count"
+              ],
+              "source_ids": [
+                "kyc-712",
+                "links-712",
+                "profile-712",
+                "transactions-712",
+                "manifest-ALT-712"
+              ],
+              "text": "Kyc source as of 2026-11-25T00:00:00+00:00 (version 1). Declared monthly income is INR 90000.00. KYC status is verified; recorded country is IN. Links source as of 2026-11-25T00:00:00+00:00 (version 1). 0 linked accounts share the recorded owner. Profile source as of 2026-11-25T00:00:00+00:00 (version 1). Transactions source as of 2026-11-25T00:00:00+00:00 (version 1). In-window credits total INR 100.00. In-window debits total INR 20.00. The evidence window contains 2 transactions."
+            }
+          ],
+          "limitations": [
+            {
+              "fact_ids": [
+                "window"
+              ],
+              "source_ids": [
+                "manifest-ALT-712"
+              ],
+              "text": "Evidence window is 2026-10-27T00:00:00+00:00 inclusive to 2026-11-26T00:00:00+00:00 exclusive."
+            }
+          ]
+        },
+        "critic_output": null,
+        "displayed_quality": {
+          "claims": 11,
+          "grounded": 11,
+          "citations_valid": 11,
+          "numeric_claims": 5,
+          "numeric_correct": 5,
+          "unsupported_observations": 0,
+          "classification_errors": 0,
+          "material_omissions": 0,
+          "unavailable_expected_facts": 0
+        }
+      }
+    ]
+  },
+  "note": "Fixed author-defined oracle; not independent human validation. Mock calls have no reported model tokens. Raw candidate quality is identical in matched arms; displayed fallback quality is separate. Unknown usage is not free usage. No human timing measured.",
+  "scoring_version": "2: classification errors separate from unsupported text; unavailable outputs separate from omissions"
+}

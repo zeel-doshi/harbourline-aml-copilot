@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-elevated":"#161F30","on-tertiary-fixed":"#07006c","surface":"#10131a","on-surface-variant":"#bbcabf","surface-tint":"#4edea3","accent-emerald":"#10B981","accent-cyan":"#06B6D4","on-tertiary-container":"#1d17b2","surface-variant":"#32353c","lock-aml-bg":"#451A03","on-background":"#e1e2eb","on-primary":"#003824","surface-card":"#111827","secondary-fixed-dim":"#4cd7f6","error":"#ffb4ab","status-danger":"#EF4444","inverse-surface":"#e1e2eb","tertiary-fixed-dim":"#c0c1ff","on-tertiary":"#1000a9","lock-aml":"#F59E0B","background":"#10131a","surface-container-lowest":"#0b0e14","on-tertiary-fixed-variant":"#2f2ebe","outline":"#86948a","on-surface":"#e1e2eb","accent-emerald-subtle":"#064E3B","border-subtle":"#1E293B","surface-hover":"#1E2A42","border-accent":"#334155","on-primary-container":"#00422b","primary-fixed-dim":"#4edea3","on-primary-fixed-variant":"#005236","secondary-container":"#03b5d3","surface-container":"#1d2026","status-warning":"#F59E0B","primary-fixed":"#6ffbbe","primary":"#4edea3","tertiary-container":"#9699ff","inverse-primary":"#006c49","surface-container-low":"#191c22","secondary-fixed":"#acedff","secondary":"#4cd7f6","on-secondary-fixed":"#001f26","badge-synthetic-bg":"#2E1065","surface-base":"#0B0E14","on-primary-fixed":"#002113","surface-container-high":"#272a31","surface-bright":"#363940","surface-container-highest":"#32353c","outline-variant":"#3c4a42","on-secondary-container":"#00424e","tertiary":"#c0c1ff","on-error-container":"#ffdad6","inverse-on-surface":"#2e3037","on-secondary":"#003640","on-error":"#690005","primary-container":"#10b981","on-secondary-fixed-variant":"#004e5c","surface-dim":"#10131a","tertiary-fixed":"#e1e0ff","error-container":"#93000a","badge-synthetic":"#8B5CF6","accent-cyan-subtle":"#164E63"},borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},spacing:{"space-sm":"0.5rem",gutter:"1rem","space-xs":"0.25rem","gutter-dense":"0.5rem","space-xl":"1.75rem","margin-mobile":"1rem","space-md":"0.75rem",margin:"1.5rem","space-lg":"1.25rem"},fontFamily:{"tabular-sm":["JetBrains Mono"],"label-caps":["JetBrains Mono"],"label-badge":["JetBrains Mono"],"headline-md":["Space Grotesk"],"body-lg":["Inter"],"tabular-lg":["JetBrains Mono"],"body-md":["Inter"],"headline-xl-mobile":["Space Grotesk"],"headline-xl":["Space Grotesk"],"body-sm":["Inter"],"headline-lg":["Space Grotesk"],"tabular-md":["JetBrains Mono"]},fontSize:{"tabular-sm":["11px",{lineHeight:"14px",fontWeight:"400"}],"label-caps":["10px",{lineHeight:"12px",letterSpacing:"0.08em",fontWeight:"700"}],"label-badge":["11px",{lineHeight:"14px",fontWeight:"600"}],"headline-md":["18px",{lineHeight:"24px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-lg":["15px",{lineHeight:"22px",fontWeight:"400"}],"tabular-lg":["20px",{lineHeight:"26px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-md":["13px",{lineHeight:"18px",fontWeight:"400"}],"headline-xl-mobile":["26px",{lineHeight:"32px",letterSpacing:"-0.02em",fontWeight:"700"}],"headline-xl":["32px",{lineHeight:"38px",letterSpacing:"-0.03em",fontWeight:"700"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"headline-lg":["24px",{lineHeight:"30px",letterSpacing:"-0.02em",fontWeight:"600"}],"tabular-md":["13px",{lineHeight:"18px",fontWeight:"500"}]}}}}</script></head><body class="bg-surface-base font-body-md text-on-surface antialiased selection:bg-accent-emerald selection:text-surface-base"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-50 flex flex-col justify-between border-r border-border-subtle"><div class="flex flex-col"><div class="p-space-lg flex flex-col gap-space-sm border-b border-border-subtle bg-surface-card"><div class="flex items-center gap-space-md"><img alt="Harbourline AML Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAPgG56DaHqq15OLfZ8IDJvB4sgKT_AhF9Jva1aMYfGFsaMBFCcMHya_XDrOBNNNJS4eaBmUou0-Gthwk645NfBuE8RbFWho29W1xFWMwVfdkjVQeKKv2eZ6UfbeDqYEwarB-_4pOrNoXgzBcQUymzJpwRvUBQfKHpDuKVrTc0MeaunprD0j_AR6GTffET9qyfpoII6lpm_RTexq9AwkueQ9sXD9i8e61_7LowCBwF5dA"/><div class="flex flex-col"><span class="font-headline-md text-headline-md tracking-tight text-on-surface">HARBOURLINE</span><span class="font-label-caps text-label-caps text-on-surface-variant">AML EVIDENCE PACK</span></div></div><div class="flex items-center gap-space-xs px-space-sm py-space-xs bg-badge-synthetic-bg border border-badge-synthetic rounded text-badge-synthetic font-label-badge text-label-badge"><span class="material-symbols-outlined text-[13px]">science</span><span>DEMO ENVIRONMENT · SYNTHETIC FIXTURES</span></div></div><div class="px-space-md py-space-sm"><span class="font-label-caps text-label-caps text-outline uppercase tracking-wider px-space-sm">Core Workspaces</span></div><nav class="flex flex-col gap-space-xs px-space-md" data-active-classes="bg-surface-elevated text-primary font-medium border border-border-accent"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors" data-path="investigation-queue" href="#"><span class="material-symbols-outlined text-[18px] text-accent-emerald">inbox</span><span class="font-body-md text-body-md">Investigation Queue</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors" data-path="evidence-workspace" href="#"><span class="material-symbols-outlined text-[18px] text-accent-cyan">fact_check</span><span class="font-body-md text-body-md">Evidence Workspace</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors" data-path="l2-handover-and-review" href="#"><span class="material-symbols-outlined text-[18px] text-status-warning">escalator_warning</span><span class="font-body-md text-body-md">L2 Handover & Review</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors" data-path="ai-operations-and-telemetry" href="#"><span class="material-symbols-outlined text-[18px] text-secondary">memory</span><span class="font-body-md text-body-md">AI Operations & Telemetry</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors" data-path="management-and-governance" href="#"><span class="material-symbols-outlined text-[18px] text-tertiary">policy</span><span class="font-body-md text-body-md">Management & Governance</span></a></nav></div><div class="p-space-md border-t border-border-subtle bg-surface-card flex flex-col gap-space-xs"><div class="flex items-center justify-between text-on-surface-variant"><span class="font-label-caps text-label-caps text-outline uppercase">Operator Profile</span><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-tabular-sm bg-accent-emerald-subtle text-accent-emerald border border-accent-emerald/40">ONLINE</span></div><div class="flex items-center gap-space-sm mt-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col min-w-0"><span class="font-body-sm text-body-sm text-on-surface font-semibold truncate">Analyst (L1 Lead)</span><span class="font-tabular-sm text-tabular-sm text-outline truncate">HL-SEC-8924</span></div></div><div class="mt-space-xs pt-space-xs border-t border-border-subtle flex items-center justify-between"><span class="font-label-caps text-label-caps text-lock-aml">ENCLAVE V2.4-AUDITED</span><span class="material-symbols-outlined text-lock-aml text-[14px]">verified_user</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-card/90 backdrop-blur-md z-40 flex items-center justify-between px-space-lg border-b border-border-subtle"><div class="flex items-center gap-space-md flex-1 max-w-2xl"><div class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded bg-lock-aml-bg border border-lock-aml text-lock-aml font-label-caps text-label-caps whitespace-nowrap"><span class="material-symbols-outlined text-[12px]">lock</span><span>RESTRICTED · INTERNAL AML COMPLIANCE</span></div><div class="relative flex-1"><span class="material-symbols-outlined absolute left-space-sm top-1/2 -translate-y-1/2 text-outline text-[16px]">search</span><input class="w-full bg-surface-base border border-border-subtle rounded pl-8 pr-space-md py-1 text-on-surface font-tabular-sm text-tabular-sm placeholder:text-outline focus:outline-none focus:border-accent-cyan transition-all" placeholder="Search by authorised alert ID (e.g. ALT-2024-8841)..." type="text"/></div></div><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-elevated border border-border-subtle text-accent-emerald font-tabular-sm text-tabular-sm"><span class="w-2 h-2 rounded-full bg-accent-emerald animate-pulse"></span><span>Model Engine v2.4 Active · Critic Online</span></div><div class="flex items-center gap-space-sm px-space-sm py-1 rounded bg-surface-elevated border border-border-subtle"><div class="flex flex-col text-right"><span class="font-label-badge text-label-badge text-accent-cyan">Role: L1 Investigator</span><span class="font-label-caps text-[9px] text-outline leading-tight">IAM Enforced</span></div><span class="material-symbols-outlined text-accent-cyan text-[16px]">badge</span></div><div class="inline-flex items-center px-space-sm py-1 rounded bg-badge-synthetic-bg border border-badge-synthetic text-badge-synthetic font-label-badge text-label-badge"><span class="material-symbols-outlined text-[14px] mr-1">water_drop</span><span>SYNTHETIC LEDGER</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface-base min-h-screen"><div class="flex flex-col w-full">
+<div class="p-space-lg flex flex-col gap-space-lg w-full max-w-[1440px] mx-auto">
+<!-- Top System Header & Context Banner -->
+<div class="flex flex-col gap-space-md">
+<!-- Security & Enclave Notice Banner -->
+<div class="bg-lock-aml-bg rounded-xl px-space-md py-space-sm flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-lock-aml text-[20px]">shield_person</span>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-lock-aml uppercase tracking-wider">Role-Based Access Enforcement · Principle of Least Privilege</span>
+<span class="font-body-sm text-body-sm text-on-surface">External vendors & regulatory authorities have strictly NO interactive access. Zero persistence of raw PII outside hardened enclaves.</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs px-space-sm py-1 bg-surface-base/60 rounded text-lock-aml font-tabular-sm text-tabular-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-lock-aml animate-pulse"></span>
+<span>IAM LOCK ACTIVE · SEC-REV-2025.1</span>
+</div>
+</div>
+<!-- Action Title & Role Switcher Bar -->
+<div class="flex flex-col xl:flex-row xl:items-end justify-between gap-space-md bg-surface-card rounded-xl p-space-md shadow-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[24px]">policy</span>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Management, Governance & Oversight Console</h1>
+<span class="font-label-badge text-label-badge bg-badge-synthetic-bg text-badge-synthetic px-2 py-0.5 rounded">SYNTHETIC BENCHMARK FIXTURE</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+            Unified multi-stakeholder governance cockpit for the Harbourline AML Reasoning Engine. Enforces Article 22 compliance, verification hashes, and zero-egress telemetry across all risk domains.
+          </p>
+</div>
+<!-- Role Selector (Perspectives) -->
+<div class="flex items-center bg-surface-base p-1 rounded-xl self-start xl:self-auto overflow-x-auto max-w-full">
+<button class="role-tab active px-space-md py-1.5 rounded font-label-badge text-label-badge transition-all flex items-center gap-space-xs bg-surface-elevated text-primary shadow-sm" id="tab-cco" onclick="switchRoleView('cco')">
+<span class="material-symbols-outlined text-[15px]">verified</span>
+<span>CCO View (Master)</span>
+</button>
+<button class="role-tab px-space-md py-1.5 rounded font-label-badge text-label-badge transition-all flex items-center gap-space-xs text-on-surface-variant hover:text-on-surface" id="tab-partner" onclick="switchRoleView('partner')">
+<span class="material-symbols-outlined text-[15px]">hub</span>
+<span>Partner Ops</span>
+</button>
+<button class="role-tab px-space-md py-1.5 rounded font-label-badge text-label-badge transition-all flex items-center gap-space-xs text-on-surface-variant hover:text-on-surface" id="tab-model" onclick="switchRoleView('model')">
+<span class="material-symbols-outlined text-[15px]">precision_manufacturing</span>
+<span>Model Risk</span>
+</button>
+<button class="role-tab px-space-md py-1.5 rounded font-label-badge text-label-badge transition-all flex items-center gap-space-xs text-on-surface-variant hover:text-on-surface" id="tab-infosec" onclick="switchRoleView('infosec')">
+<span class="material-symbols-outlined text-[15px]">vpn_lock</span>
+<span>InfoSec Enclave</span>
+</button>
+<button class="role-tab px-space-md py-1.5 rounded font-label-badge text-label-badge transition-all flex items-center gap-space-xs text-on-surface-variant hover:text-on-surface" id="tab-dpo" onclick="switchRoleView('dpo')">
+<span class="material-symbols-outlined text-[15px]">privacy_tip</span>
+<span>DPO Privacy</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Active Perspective Notification Pill -->
+<div class="flex items-center justify-between px-space-md py-space-xs bg-surface-container rounded-lg" id="perspective-indicator">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-caps text-label-caps text-primary uppercase">CURRENT PERSPECTIVE:</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface" id="perspective-title">Chief Compliance Officer (Bank-Wide Operational Oversight)</span>
+<span class="text-on-surface-variant font-tabular-sm text-tabular-sm">· Cryptographic Digest: 0x9b4a...f721</span>
+</div>
+<div class="flex items-center gap-space-md font-tabular-sm text-tabular-sm text-outline">
+<span>Assisted Engine v2.4 (Audited)</span>
+<span>•</span>
+<span class="text-accent-emerald flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-accent-emerald"></span> Quorum 4/4 Signed</span>
+</div>
+</div>
+<!-- Primary Grid Section: 12-Column Responsive Matrix -->
+<div class="grid grid-cols-12 gap-space-md w-full">
+<!-- SECTION 1: CCO View (Bank-Wide Core Telemetry & Backlog) -->
+<div class="col-span-12 flex flex-col gap-space-md">
+<!-- Top Metrics Row -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-md">
+<!-- Metric 1: Backlog -->
+<div class="bg-surface-card p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline uppercase">Active AML Backlog</span>
+<span class="material-symbols-outlined text-accent-cyan text-[18px]">account_tree</span>
+</div>
+<div class="my-space-sm flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-on-surface">142</span>
+<span class="font-tabular-sm text-tabular-sm text-outline">Alerts Total</span>
+</div>
+<div class="flex items-center justify-between pt-space-xs bg-surface-base/40 px-2 py-1 rounded">
+<span class="font-tabular-sm text-tabular-sm text-on-surface-variant">Cleared Today</span>
+<span class="font-tabular-sm text-tabular-sm text-accent-emerald font-semibold">+84 cases</span>
+</div>
+</div>
+<!-- Metric 2: Ageing >24h -->
+<div class="bg-surface-card p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline uppercase">Ageing > 24h Threshold</span>
+<span class="material-symbols-outlined text-status-warning text-[18px]">timer</span>
+</div>
+<div class="my-space-sm flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-status-warning">3</span>
+<span class="font-tabular-sm text-tabular-sm text-status-warning/80">(2.1% of queue)</span>
+</div>
+<div class="flex items-center justify-between pt-space-xs bg-surface-base/40 px-2 py-1 rounded">
+<span class="font-tabular-sm text-tabular-sm text-on-surface-variant">SLA Bound < 48h</span>
+<span class="font-tabular-sm text-tabular-sm text-accent-emerald">100% Compliant</span>
+</div>
+</div>
+<!-- Metric 3: Avg Review Velocity -->
+<div class="bg-surface-card p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline uppercase">Average Review Time</span>
+<span class="material-symbols-outlined text-accent-emerald text-[18px]">speed</span>
+</div>
+<div class="my-space-sm flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-accent-emerald">18.4</span>
+<span class="font-tabular-sm text-tabular-sm text-outline">min / pack</span>
+</div>
+<div class="flex items-center justify-between pt-space-xs bg-surface-base/40 px-2 py-1 rounded">
+<span class="font-tabular-sm text-tabular-sm text-on-surface-variant">vs Manual Baseline</span>
+<span class="font-tabular-sm text-tabular-sm text-accent-emerald font-semibold">-34.2% Delta</span>
+</div>
+</div>
+<!-- Metric 4: QA Accuracy Score -->
+<div class="bg-surface-card p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline uppercase">L2 QA Audit Accuracy</span>
+<span class="material-symbols-outlined text-primary text-[18px]">rule</span>
+</div>
+<div class="my-space-sm flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-primary">99.2%</span>
+<span class="font-tabular-sm text-tabular-sm text-outline">Verified</span>
+</div>
+<div class="flex items-center justify-between pt-space-xs bg-surface-base/40 px-2 py-1 rounded">
+<span class="font-tabular-sm text-tabular-sm text-on-surface-variant">Zero Cit. Hallucination</span>
+<span class="font-tabular-sm text-tabular-sm text-accent-emerald">Audited</span>
+</div>
+</div>
+<!-- Metric 5: Analyst Adoption -->
+<div class="bg-surface-card p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline uppercase">L1 Analyst Adoption</span>
+<span class="material-symbols-outlined text-secondary text-[18px]">group_add</span>
+</div>
+<div class="my-space-sm flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-secondary">88.4%</span>
+<span class="font-tabular-sm text-tabular-sm text-outline">Active</span>
+</div>
+<div class="flex items-center justify-between pt-space-xs bg-surface-base/40 px-2 py-1 rounded">
+<span class="font-tabular-sm text-tabular-sm text-on-surface-variant">Eligible In-Scope</span>
+<span class="font-tabular-sm text-tabular-sm text-on-surface">42/47 Analysts</span>
+</div>
+</div>
+</div>
+<!-- CCO Formal Sign-off & Policy Governance Banner -->
+<div class="bg-surface-elevated p-space-md rounded-xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-accent-emerald-subtle flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-accent-emerald text-[24px]">gavel</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-headline-md text-headline-md text-on-surface">Formal AML Policy Sign-Off & Engine Authorization</span>
+<span class="bg-accent-emerald-subtle text-accent-emerald font-label-caps text-label-caps px-2 py-0.5 rounded">STATUS: PACK V2.4 RATIFIED</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                "Pack v2.4 Approved for Internal Assisted Triage. Autonomous disposition strictly disabled; human L1 investigator must manually endorse every filing." Signed by CCO Office & Enterprise Model Oversight Committee.
+              </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0 self-end lg:self-center">
+<div class="text-right flex flex-col">
+<span class="font-label-caps text-label-caps text-outline">DIGITAL QUORUM SIGNATURE</span>
+<span class="font-tabular-sm text-tabular-sm text-accent-cyan">0x7F2B...E901 (Validated)</span>
+</div>
+<button class="bg-accent-emerald hover:bg-primary-fixed text-on-primary font-body-sm text-body-sm font-semibold px-space-md py-2 rounded flex items-center gap-space-xs transition-colors">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>Download Signed Governance Pack</span>
+</button>
+</div>
+</div>
+</div>
+<!-- SECTION 2: Model Risk & Synthetic Evaluation Evidence Card (Col 6 on desktop) -->
+<div class="col-span-12 lg:col-span-6 bg-surface-card rounded-xl p-space-md shadow-md flex flex-col justify-between">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-accent-cyan text-[20px]">biotech</span>
+<span class="font-headline-md text-headline-md text-on-surface">Model Risk & Synthetic Evaluation</span>
+</div>
+<span class="font-label-caps text-label-caps bg-surface-elevated text-accent-cyan px-2 py-0.5 rounded">NIST AI 100-1 ALIGNED</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Deterministic evaluation conducted over 500 ground-truth synthetic test vectors. Zero production client data used for validation.
+          </p>
+<!-- Metric Cards in Subgrid -->
+<div class="grid grid-cols-3 gap-space-sm my-space-xs">
+<div class="bg-surface-elevated p-space-sm rounded-lg flex flex-col">
+<span class="font-label-caps text-label-caps text-outline">Groundedness</span>
+<span class="font-tabular-lg text-tabular-lg text-accent-emerald mt-1">99.1%</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">Factual consensus</span>
+</div>
+<div class="bg-surface-elevated p-space-sm rounded-lg flex flex-col">
+<span class="font-label-caps text-label-caps text-outline">Citation Precision</span>
+<span class="font-tabular-lg text-tabular-lg text-accent-cyan mt-1">98.7%</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">Source ledger hits</span>
+</div>
+<div class="bg-surface-elevated p-space-sm rounded-lg flex flex-col">
+<span class="font-label-caps text-label-caps text-outline">Hallucination Rate</span>
+<span class="font-tabular-lg text-tabular-lg text-on-surface mt-1">0.08%</span>
+<span class="font-body-sm text-[11px] text-accent-emerald">< 0.1% hard limit</span>
+</div>
+</div>
+<!-- Benchmark Visualisation Representation -->
+<div class="bg-surface-base p-space-md rounded-lg flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline">Synthetic Test Set (500 Ground-Truth Vectors)</span>
+<span class="font-tabular-sm text-tabular-sm text-accent-emerald">498 Passed · 2 Flagged Review</span>
+</div>
+<!-- Progress Bar Graph -->
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden flex">
+<div class="bg-accent-emerald h-full" style="width: 98.7%"></div>
+<div class="bg-status-warning h-full" style="width: 1.0%"></div>
+<div class="bg-status-danger h-full" style="width: 0.3%"></div>
+</div>
+<!-- Hash Ledger Trail -->
+<div class="flex items-center justify-between text-on-surface-variant font-tabular-sm text-[11px] pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[13px] text-outline">tag</span>
+<span>Eval Digest: <span class="text-on-surface">sha256:d82e1c9a440...190e</span></span>
+</div>
+<span class="text-accent-emerald flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">verified</span> Immutably Stamped
+              </span>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-outline font-label-caps text-label-caps">
+<span>MODEL ENGINE: LLM-REASON-V2.4</span>
+<span>LAST BENCHMARK RUN: 24 MINS AGO</span>
+</div>
+</div>
+<!-- SECTION 3: InfoSec Enclave & Control Events Card (Col 6 on desktop) -->
+<div class="col-span-12 lg:col-span-6 bg-surface-card rounded-xl p-space-md shadow-md flex flex-col justify-between">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">security</span>
+<span class="font-headline-md text-headline-md text-on-surface">InfoSec Enclave & Control Events</span>
+</div>
+<span class="font-label-caps text-label-caps bg-accent-cyan-subtle text-secondary px-2 py-0.5 rounded">NITRO ENCLAVE SECURE</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Zero-egress hardware-enforced isolation. No network sockets permitted beyond internal synthetic ledger proxy.
+          </p>
+<!-- Telemetry Feed Strip -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="bg-surface-elevated p-space-sm rounded-lg flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded bg-surface-base flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-accent-emerald text-[18px]">public_off</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline">External Network Egress</span>
+<span class="font-tabular-md text-tabular-md text-on-surface font-semibold">0.00 KB (Absolute Zero)</span>
+</div>
+</div>
+<div class="bg-surface-elevated p-space-sm rounded-lg flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded bg-surface-base flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-accent-cyan text-[18px]">vpn_key</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline">Token / Key Leakage</span>
+<span class="font-tabular-md text-tabular-md text-accent-emerald font-semibold">0 Detected (Safe)</span>
+</div>
+</div>
+</div>
+<!-- PII Masking Engine Status & Log Stream -->
+<div class="bg-surface-base p-space-md rounded-lg flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline">Real-Time Ingestion Guard</span>
+<span class="font-label-caps text-[10px] text-accent-emerald bg-accent-emerald-subtle px-1.5 py-0.5 rounded">100% PSEUDONYMIZATION</span>
+</div>
+<div class="flex flex-col gap-1.5 mt-1 font-tabular-sm text-[11px]">
+<div class="flex items-center justify-between text-on-surface-variant bg-surface-card/60 px-2 py-1 rounded">
+<span class="text-accent-cyan">[SEC-AUDIT-084]</span>
+<span>Payload sanitized: 14 identifiers substituted</span>
+<span class="text-outline">0.4ms</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant bg-surface-card/60 px-2 py-1 rounded">
+<span class="text-accent-cyan">[SEC-AUDIT-083]</span>
+<span>Zero unauthorized attestation requests</span>
+<span class="text-outline">1.2ms</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant bg-surface-card/60 px-2 py-1 rounded">
+<span class="text-accent-emerald">[SEC-ENCLAVE]</span>
+<span>Cryptographic seal verified against root key</span>
+<span class="text-accent-emerald">PASS</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-outline font-label-caps text-label-caps">
+<span>ATTESTATION ID: ENC-AZ-88192-X</span>
+<span>AIR-GAPPED COMPLIANCE LEVEL: 4</span>
+</div>
+</div>
+<!-- SECTION 4: DPO Privacy & Masking Verification Card (Col 7 on desktop) -->
+<div class="col-span-12 lg:col-span-7 bg-surface-card rounded-xl p-space-md shadow-md flex flex-col justify-between">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[20px]">policy</span>
+<span class="font-headline-md text-headline-md text-on-surface">DPO Privacy & Masking Verification</span>
+</div>
+<span class="font-label-caps text-label-caps bg-surface-elevated text-tertiary px-2 py-0.5 rounded">EU GDPR & UK DPA 2018</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Automated verification verifying that data subjects receive human review guarantees. All processing adheres to strict ephemeral data life cycles.
+          </p>
+<!-- Core Privacy Pillars (Article 22 & Ephemeral Cache) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md my-space-xs">
+<div class="bg-surface-elevated p-space-md rounded-lg flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-accent-emerald">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span class="font-label-badge text-label-badge">Article 22 Compliance</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface mt-1">
+<strong>No Automated Decisions:</strong> The engine is architecturally bounded to "assisted assembly". Dispositions (SAR filing or Alert Closure) mandate manual human sign-off.
+              </p>
+<div class="mt-auto pt-2 flex items-center gap-space-xs text-on-surface-variant font-tabular-sm text-tabular-sm">
+<span class="w-2 h-2 rounded-full bg-accent-emerald"></span>
+<span>Analyst-in-the-Loop Active</span>
+</div>
+</div>
+<div class="bg-surface-elevated p-space-md rounded-lg flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-secondary">
+<span class="material-symbols-outlined text-[18px]">auto_delete</span>
+<span class="font-label-badge text-label-badge">Ephemeral Cache Retention</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface mt-1">
+<strong>30-Day Auto Purge:</strong> Investigation draft workbenches expire automatically. Zero cold-storage accumulation of processed narrative context.
+              </p>
+<div class="mt-auto pt-2 flex items-center justify-between text-on-surface-variant font-tabular-sm text-tabular-sm">
+<span>Current Cache Age: <span class="text-on-surface font-semibold">4.2 days</span></span>
+<span class="text-accent-emerald font-semibold">AES-256-GCM</span>
+</div>
+</div>
+</div>
+<!-- Pseudonymization Proof Table -->
+<div class="bg-surface-base p-space-sm rounded-lg overflow-x-auto">
+<table class="w-full text-left font-tabular-sm text-tabular-sm">
+<thead>
+<tr class="text-outline uppercase text-[10px] border-b-0 pb-1">
+<th class="py-1 px-2 font-normal">Data Field</th>
+<th class="py-1 px-2 font-normal">Masking Transform</th>
+<th class="py-1 px-2 font-normal">Output Vector</th>
+<th class="py-1 px-2 font-normal text-right">Verification</th>
+</tr>
+</thead>
+<tbody class="text-on-surface-variant">
+<tr class="bg-surface-elevated/40">
+<td class="py-1.5 px-2 text-on-surface font-medium">Customer Name</td>
+<td class="py-1.5 px-2">One-Way SHA3 Hash</td>
+<td class="py-1.5 px-2 font-mono text-outline">ANON_INDIV_77102</td>
+<td class="py-1.5 px-2 text-right text-accent-emerald">VERIFIED</td>
+</tr>
+<tr>
+<td class="py-1.5 px-2 text-on-surface font-medium">Account Number / IBAN</td>
+<td class="py-1.5 px-2">Synthetic Routing Proxy</td>
+<td class="py-1.5 px-2 font-mono text-outline">GB99****29184</td>
+<td class="py-1.5 px-2 text-right text-accent-emerald">VERIFIED</td>
+</tr>
+<tr class="bg-surface-elevated/40">
+<td class="py-1.5 px-2 text-on-surface font-medium">Beneficiary Geo</td>
+<td class="py-1.5 px-2">Regional Generalization</td>
+<td class="py-1.5 px-2 font-mono text-outline">EEA_JURIS_CAT_A</td>
+<td class="py-1.5 px-2 text-right text-accent-emerald">VERIFIED</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-outline font-label-caps text-label-caps">
+<span>DPO CERTIFICATE: REG-2025-PRIV-PASS</span>
+<span>DATA PROTECTION IMPACT ASSESSMENT: CURRENT</span>
+</div>
+</div>
+<!-- SECTION 5: Partner Operations & SLA Governance (Col 5 on desktop) -->
+<div class="col-span-12 lg:col-span-5 bg-surface-card rounded-xl p-space-md shadow-md flex flex-col justify-between">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-accent-emerald text-[20px]">handshake</span>
+<span class="font-headline-md text-headline-md text-on-surface">Partner Ops & SLA Quorum</span>
+</div>
+<span class="font-label-caps text-label-caps bg-accent-emerald-subtle text-accent-emerald px-2 py-0.5 rounded">ALL SLAS GREEN</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Cross-functional operating agreements and throughput metrics between compliance ops and financial crime units.
+          </p>
+<!-- SLA Progress Metrics -->
+<div class="flex flex-col gap-space-sm bg-surface-base p-space-md rounded-lg">
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-tabular-sm text-tabular-sm">
+<span class="text-on-surface">L1 Triage Turnaround (< 2 hours)</span>
+<span class="text-accent-emerald font-semibold">99.4% SLA Met</span>
+</div>
+<div class="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden">
+<div class="bg-accent-emerald h-full" style="width: 99.4%"></div>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-tabular-sm text-tabular-sm">
+<span class="text-on-surface">L2 Escalation Pack Completeness</span>
+<span class="text-accent-emerald font-semibold">100.0% Compliant</span>
+</div>
+<div class="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden">
+<div class="bg-accent-emerald h-full" style="width: 100%"></div>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-tabular-sm text-tabular-sm">
+<span class="text-on-surface">SAR Narrative Grounding Integrity</span>
+<span class="text-secondary font-semibold">98.9% Target</span>
+</div>
+<div class="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden">
+<div class="bg-secondary h-full" style="width: 98.9%"></div>
+</div>
+</div>
+</div>
+<!-- Multi-Stakeholder Quorum Progress Tracker -->
+<div class="bg-surface-elevated p-space-sm rounded-lg flex flex-col gap-space-xs">
+<span class="font-label-caps text-label-caps text-outline">Monthly Governance Quorum Signatures</span>
+<div class="grid grid-cols-4 gap-space-xs text-center font-label-caps text-[10px] mt-1">
+<div class="bg-accent-emerald-subtle text-accent-emerald p-1.5 rounded flex flex-col items-center">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>CCO</span>
+</div>
+<div class="bg-accent-emerald-subtle text-accent-emerald p-1.5 rounded flex flex-col items-center">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>Model Risk</span>
+</div>
+<div class="bg-accent-emerald-subtle text-accent-emerald p-1.5 rounded flex flex-col items-center">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>InfoSec</span>
+</div>
+<div class="bg-accent-emerald-subtle text-accent-emerald p-1.5 rounded flex flex-col items-center">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>DPO</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-outline font-label-caps text-label-caps">
+<span>PARTNER OPERATING REGIME: V2</span>
+<span>NEXT REVIEW: 14 DAYS</span>
+</div>
+</div>
+</div>
+<!-- Institutional Disclaimer & Synthetic Fixture Watermark Footer -->
+<div class="p-space-md bg-surface-card rounded-xl flex flex-col md:flex-row items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-badge-synthetic text-[20px]">science</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+<strong>Synthesized Environment Warning:</strong> All data items, alert backlogs, user identities, hashes, and audit statistics displayed within this console are mock test vectors generated for compliance demonstrations.
+        </span>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<span class="font-tabular-sm text-tabular-sm text-outline">Harbourline Enclave OS v2.4-Audited</span>
+<span class="w-1.5 h-1.5 rounded-full bg-accent-emerald"></span>
+</div>
+</div>
+</div>
+<!-- Role View Interactive Script -->
+<script>
+    function switchRoleView(role) {
+      // Clear all active classes
+      document.querySelectorAll('.role-tab').forEach(tab => {
+        tab.classList.remove('bg-surface-elevated', 'text-primary', 'shadow-sm');
+        tab.classList.add('text-on-surface-variant');
+      });
+
+      // Highlight selected tab
+      const activeBtn = document.getElementById('tab-' + role);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-on-surface-variant');
+        activeBtn.classList.add('bg-surface-elevated', 'text-primary', 'shadow-sm');
+      }
+
+      // Update Header Perspective Subtitle dynamically
+      const titleEl = document.getElementById('perspective-title');
+      if (role === 'cco') {
+        titleEl.textContent = 'Chief Compliance Officer (Bank-Wide Operational Oversight & Sign-Off)';
+      } else if (role === 'partner') {
+        titleEl.textContent = 'Partner Operations Lead (SLA Adherence & Cross-Team Velocity)';
+      } else if (role === 'model') {
+        titleEl.textContent = 'Model Risk Governance (500 Ground-Truth Synthetic Test Benchmarks)';
+      } else if (role === 'infosec') {
+        titleEl.textContent = 'InfoSec Lead (Hardware Enclave Isolation & Zero-Egress Guard)';
+      } else if (role === 'dpo') {
+        titleEl.textContent = 'Data Protection Officer (Article 22 Guarantees & Ephemeral Cache)';
+      }
+    }
+  </script>
+</div></main></div></body></html>

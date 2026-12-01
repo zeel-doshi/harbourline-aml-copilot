@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-elevated":"#161F30","on-tertiary-fixed":"#07006c","surface":"#10131a","on-surface-variant":"#bbcabf","surface-tint":"#4edea3","accent-emerald":"#10B981","accent-cyan":"#06B6D4","on-tertiary-container":"#1d17b2","surface-variant":"#32353c","lock-aml-bg":"#451A03","on-background":"#e1e2eb","on-primary":"#003824","surface-card":"#111827","secondary-fixed-dim":"#4cd7f6","error":"#ffb4ab","status-danger":"#EF4444","inverse-surface":"#e1e2eb","tertiary-fixed-dim":"#c0c1ff","on-tertiary":"#1000a9","lock-aml":"#F59E0B","background":"#10131a","surface-container-lowest":"#0b0e14","on-tertiary-fixed-variant":"#2f2ebe","outline":"#86948a","on-surface":"#e1e2eb","accent-emerald-subtle":"#064E3B","border-subtle":"#1E293B","surface-hover":"#1E2A42","border-accent":"#334155","on-primary-container":"#00422b","primary-fixed-dim":"#4edea3","on-primary-fixed-variant":"#005236","secondary-container":"#03b5d3","surface-container":"#1d2026","status-warning":"#F59E0B","primary-fixed":"#6ffbbe","primary":"#4edea3","tertiary-container":"#9699ff","inverse-primary":"#006c49","surface-container-low":"#191c22","secondary-fixed":"#acedff","secondary":"#4cd7f6","on-secondary-fixed":"#001f26","badge-synthetic-bg":"#2E1065","surface-base":"#0B0E14","on-primary-fixed":"#002113","surface-container-high":"#272a31","surface-bright":"#363940","surface-container-highest":"#32353c","outline-variant":"#3c4a42","on-secondary-container":"#00424e","tertiary":"#c0c1ff","on-error-container":"#ffdad6","inverse-on-surface":"#2e3037","on-secondary":"#003640","on-error":"#690005","primary-container":"#10b981","on-secondary-fixed-variant":"#004e5c","surface-dim":"#10131a","tertiary-fixed":"#e1e0ff","error-container":"#93000a","badge-synthetic":"#8B5CF6","accent-cyan-subtle":"#164E63"},borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},spacing:{"space-sm":"0.5rem",gutter:"1rem","space-xs":"0.25rem","gutter-dense":"0.5rem","space-xl":"1.75rem","margin-mobile":"1rem","space-md":"0.75rem",margin:"1.5rem","space-lg":"1.25rem"},fontFamily:{"tabular-sm":["JetBrains Mono"],"label-caps":["JetBrains Mono"],"label-badge":["JetBrains Mono"],"headline-md":["Space Grotesk"],"body-lg":["Inter"],"tabular-lg":["JetBrains Mono"],"body-md":["Inter"],"headline-xl-mobile":["Space Grotesk"],"headline-xl":["Space Grotesk"],"body-sm":["Inter"],"headline-lg":["Space Grotesk"],"tabular-md":["JetBrains Mono"]},fontSize:{"tabular-sm":["11px",{lineHeight:"14px",fontWeight:"400"}],"label-caps":["10px",{lineHeight:"12px",letterSpacing:"0.08em",fontWeight:"700"}],"label-badge":["11px",{lineHeight:"14px",fontWeight:"600"}],"headline-md":["18px",{lineHeight:"24px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-lg":["15px",{lineHeight:"22px",fontWeight:"400"}],"tabular-lg":["20px",{lineHeight:"26px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-md":["13px",{lineHeight:"18px",fontWeight:"400"}],"headline-xl-mobile":["26px",{lineHeight:"32px",letterSpacing:"-0.02em",fontWeight:"700"}],"headline-xl":["32px",{lineHeight:"38px",letterSpacing:"-0.03em",fontWeight:"700"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"headline-lg":["24px",{lineHeight:"30px",letterSpacing:"-0.02em",fontWeight:"600"}],"tabular-md":["13px",{lineHeight:"18px",fontWeight:"500"}]}}}}</script></head><body class="bg-surface-base font-body-md text-on-surface antialiased selection:bg-accent-emerald selection:text-surface-base"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-50 flex flex-col justify-between border-r border-border-subtle"><div class="flex flex-col"><div class="p-space-lg flex flex-col gap-space-sm border-b border-border-subtle bg-surface-card"><div class="flex items-center gap-space-md"><img alt="Harbourline AML Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAPgG56DaHqq15OLfZ8IDJvB4sgKT_AhF9Jva1aMYfGFsaMBFCcMHya_XDrOBNNNJS4eaBmUou0-Gthwk645NfBuE8RbFWho29W1xFWMwVfdkjVQeKKv2eZ6UfbeDqYEwarB-_4pOrNoXgzBcQUymzJpwRvUBQfKHpDuKVrTc0MeaunprD0j_AR6GTffET9qyfpoII6lpm_RTexq9AwkueQ9sXD9i8e61_7LowCBwF5dA"/><div class="flex flex-col"><span class="font-headline-md text-headline-md tracking-tight text-on-surface">HARBOURLINE</span><span class="font-label-caps text-label-caps text-on-surface-variant">AML EVIDENCE PACK</span></div></div><div class="flex items-center gap-space-xs px-space-sm py-space-xs bg-badge-synthetic-bg border border-badge-synthetic rounded text-badge-synthetic font-label-badge text-label-badge"><span class="material-symbols-outlined text-[13px]">science</span><span>DEMO ENVIRONMENT · SYNTHETIC FIXTURES</span></div></div><div class="px-space-md py-space-sm"><span class="font-label-caps text-label-caps text-outline uppercase tracking-wider px-space-sm">Core Workspaces</span></div><nav class="flex flex-col gap-space-xs px-space-md" data-active-classes="bg-surface-elevated text-primary font-medium border border-border-accent"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors" data-path="investigation-queue" href="#"><span class="material-symbols-outlined text-[18px] text-accent-emerald">inbox</span><span class="font-body-md text-body-md">Investigation Queue</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors" data-path="evidence-workspace" href="#"><span class="material-symbols-outlined text-[18px] text-accent-cyan">fact_check</span><span class="font-body-md text-body-md">Evidence Workspace</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors" data-path="l2-handover-and-review" href="#"><span class="material-symbols-outlined text-[18px] text-status-warning">escalator_warning</span><span class="font-body-md text-body-md">L2 Handover & Review</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors" data-path="ai-operations-and-telemetry" href="#"><span class="material-symbols-outlined text-[18px] text-secondary">memory</span><span class="font-body-md text-body-md">AI Operations & Telemetry</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors" data-path="management-and-governance" href="#"><span class="material-symbols-outlined text-[18px] text-tertiary">policy</span><span class="font-body-md text-body-md">Management & Governance</span></a></nav></div><div class="p-space-md border-t border-border-subtle bg-surface-card flex flex-col gap-space-xs"><div class="flex items-center justify-between text-on-surface-variant"><span class="font-label-caps text-label-caps text-outline uppercase">Operator Profile</span><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-tabular-sm bg-accent-emerald-subtle text-accent-emerald border border-accent-emerald/40">ONLINE</span></div><div class="flex items-center gap-space-sm mt-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col min-w-0"><span class="font-body-sm text-body-sm text-on-surface font-semibold truncate">Analyst (L1 Lead)</span><span class="font-tabular-sm text-tabular-sm text-outline truncate">HL-SEC-8924</span></div></div><div class="mt-space-xs pt-space-xs border-t border-border-subtle flex items-center justify-between"><span class="font-label-caps text-label-caps text-lock-aml">ENCLAVE V2.4-AUDITED</span><span class="material-symbols-outlined text-lock-aml text-[14px]">verified_user</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-card/90 backdrop-blur-md z-40 flex items-center justify-between px-space-lg border-b border-border-subtle"><div class="flex items-center gap-space-md flex-1 max-w-2xl"><div class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded bg-lock-aml-bg border border-lock-aml text-lock-aml font-label-caps text-label-caps whitespace-nowrap"><span class="material-symbols-outlined text-[12px]">lock</span><span>RESTRICTED · INTERNAL AML COMPLIANCE</span></div><div class="relative flex-1"><span class="material-symbols-outlined absolute left-space-sm top-1/2 -translate-y-1/2 text-outline text-[16px]">search</span><input class="w-full bg-surface-base border border-border-subtle rounded pl-8 pr-space-md py-1 text-on-surface font-tabular-sm text-tabular-sm placeholder:text-outline focus:outline-none focus:border-accent-cyan transition-all" placeholder="Search by authorised alert ID (e.g. ALT-2024-8841)..." type="text"/></div></div><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-elevated border border-border-subtle text-accent-emerald font-tabular-sm text-tabular-sm"><span class="w-2 h-2 rounded-full bg-accent-emerald animate-pulse"></span><span>Model Engine v2.4 Active · Critic Online</span></div><div class="flex items-center gap-space-sm px-space-sm py-1 rounded bg-surface-elevated border border-border-subtle"><div class="flex flex-col text-right"><span class="font-label-badge text-label-badge text-accent-cyan">Role: L1 Investigator</span><span class="font-label-caps text-[9px] text-outline leading-tight">IAM Enforced</span></div><span class="material-symbols-outlined text-accent-cyan text-[16px]">badge</span></div><div class="inline-flex items-center px-space-sm py-1 rounded bg-badge-synthetic-bg border border-badge-synthetic text-badge-synthetic font-label-badge text-label-badge"><span class="material-symbols-outlined text-[14px] mr-1">water_drop</span><span>SYNTHETIC LEDGER</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface-base min-h-screen"><div class="flex flex-col w-full">
+<!-- Sub-header Command Strip with Role Context & Environment Verification -->
+<div class="w-full bg-surface-card px-gutter py-space-md flex flex-wrap items-center justify-between gap-space-md shadow-sm">
+<div class="flex items-center gap-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-lg text-headline-lg text-on-surface tracking-tight">AI Operations & Telemetry</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-elevated text-accent-cyan font-label-caps text-label-caps uppercase ml-space-xs">Enclave v2.4-A</span>
+</div>
+<div class="flex items-center gap-space-sm text-outline mt-0.5">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Governed Persona Views:</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-base font-tabular-sm text-tabular-sm text-on-surface">Agent Owner</span>
+<span class="text-outline">/</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-base font-tabular-sm text-tabular-sm text-on-surface">Model Risk Office (MRO)</span>
+<span class="text-outline">/</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-base font-tabular-sm text-tabular-sm text-on-surface">SecOps & InfoSec</span>
+</div>
+</div>
+</div>
+<!-- Right Controls / Real-Time Pulse -->
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center gap-space-xs px-space-md py-space-xs bg-surface-elevated rounded">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-emerald opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-accent-emerald"></span>
+</span>
+<span class="font-tabular-sm text-tabular-sm text-accent-emerald uppercase font-semibold">Critic Cluster Synchronized</span>
+<span class="text-outline font-tabular-sm text-tabular-sm pl-space-xs">32ms jitter</span>
+</div>
+<button class="flex items-center gap-space-xs px-space-md py-space-xs bg-surface-elevated hover:bg-surface-hover text-on-surface font-body-sm text-body-sm rounded transition-colors" id="refresh-telemetry-btn">
+<span class="material-symbols-outlined text-[15px] text-accent-cyan" id="refresh-icon">sync</span>
+<span>Re-sample 60s Telemetry</span>
+</button>
+<div class="inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-lock-aml-bg text-lock-aml font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[13px]">policy</span>
+<span>MRC KEY-2 LOCKED</span>
+</div>
+</div>
+</div>
+<div class="p-gutter flex flex-col gap-space-lg w-full max-w-[1600px] mx-auto">
+<!-- Top Summary Grid (Dense 4-Card Module Stack) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Card 1: Token Usage -->
+<div class="bg-surface-card rounded p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Recorded Token Usage (24h)</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-tabular-lg text-tabular-lg text-on-surface">482,190</span>
+<span class="font-tabular-sm text-tabular-sm text-accent-emerald font-semibold">+4.2%</span>
+</div>
+</div>
+<div class="p-1.5 rounded bg-surface-elevated text-accent-cyan">
+<span class="material-symbols-outlined text-[18px]">data_thresholding</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-caps text-[9px] text-outline uppercase">Prompt (In)</span>
+<span class="font-tabular-sm text-tabular-sm text-on-surface">394,110 tok</span>
+</div>
+<div class="w-16 h-4">
+<!-- Inline Mini Bar Chart -->
+<svg class="w-full h-full text-accent-cyan" viewbox="0 0 64 16">
+<rect fill="currentColor" height="12" opacity="0.4" width="8" x="0" y="4"></rect>
+<rect fill="currentColor" height="14" opacity="0.6" width="8" x="11" y="2"></rect>
+<rect fill="currentColor" height="11" opacity="0.5" width="8" x="22" y="5"></rect>
+<rect fill="currentColor" height="15" opacity="0.8" width="8" x="33" y="1"></rect>
+<rect fill="currentColor" height="13" opacity="0.7" width="8" x="44" y="3"></rect>
+<rect fill="currentColor" height="16" width="8" x="55" y="0"></rect>
+</svg>
+</div>
+<div class="flex flex-col text-right">
+<span class="font-label-caps text-[9px] text-outline uppercase">Output (Pack)</span>
+<span class="font-tabular-sm text-tabular-sm text-accent-cyan">88,080 tok</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Cost Per Pack / Call -->
+<div class="bg-surface-card rounded p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Cost Per Pack / Call</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-tabular-lg text-tabular-lg text-on-surface">€0.038</span>
+<span class="font-tabular-sm text-tabular-sm text-outline">/ pack</span>
+</div>
+</div>
+<div class="p-1.5 rounded bg-surface-elevated text-accent-emerald">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-caps text-[9px] text-outline uppercase">Primary Inf.</span>
+<span class="font-tabular-sm text-tabular-sm text-on-surface">€0.029</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-[9px] text-outline uppercase">Critic Eval</span>
+<span class="font-tabular-sm text-tabular-sm text-accent-emerald">€0.009</span>
+</div>
+<div class="flex flex-col text-right">
+<span class="font-label-caps text-[9px] text-outline uppercase">Accounting</span>
+<span class="font-tabular-sm text-tabular-sm text-on-surface-variant">Measured</span>
+</div>
+</div>
+</div>
+<!-- Card 3: Avg Latency & P99 -->
+<div class="bg-surface-card rounded p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Avg Latency & P99</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-tabular-lg text-tabular-lg text-on-surface">1.82s</span>
+<span class="font-tabular-sm text-tabular-sm text-outline">Avg</span>
+<span class="text-outline">•</span>
+<span class="font-tabular-sm text-tabular-sm text-lock-aml font-semibold">3.40s P99</span>
+</div>
+</div>
+<div class="p-1.5 rounded bg-surface-elevated text-secondary">
+<span class="material-symbols-outlined text-[18px]">speed</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between">
+<div class="w-full flex items-center gap-space-xs">
+<span class="font-label-caps text-[9px] text-outline uppercase whitespace-nowrap">SLA Budget (4.0s)</span>
+<div class="flex-1 bg-surface-base h-1.5 rounded-full overflow-hidden flex">
+<div class="bg-accent-emerald h-full" style="width: 45.5%;"></div>
+<div class="bg-lock-aml h-full" style="width: 39.5%;"></div>
+<div class="bg-surface-elevated h-full" style="width: 15%;"></div>
+</div>
+<span class="font-tabular-sm text-[10px] text-accent-emerald font-semibold">PASS</span>
+</div>
+</div>
+</div>
+<!-- Card 4: Guardrail & Fallbacks -->
+<div class="bg-surface-card rounded p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Guardrail & Fallback Events</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-tabular-lg text-tabular-lg text-accent-emerald">0.4%</span>
+<span class="font-tabular-sm text-tabular-sm text-outline">Anomaly Rate</span>
+</div>
+</div>
+<div class="p-1.5 rounded bg-surface-elevated text-status-warning">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-status-warning"></span>
+<span class="font-tabular-sm text-tabular-sm text-on-surface">12 fallbacks</span>
+</div>
+<span class="font-tabular-sm text-tabular-sm text-outline">/ 2,840 calls</span>
+<span class="px-1.5 py-0.5 rounded bg-accent-emerald-subtle text-accent-emerald font-label-caps text-[9px] uppercase font-bold">Compliant</span>
+</div>
+</div>
+</div>
+<!-- Navigation Tab Strip -->
+<div class="w-full bg-surface-card rounded p-space-xs flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-xs" id="telemetry-tabs">
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded bg-surface-elevated text-primary font-tabular-md text-tabular-md font-semibold transition-all" id="tab-trace-btn" onclick="switchTelemetryTab('trace')">
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+<span>Execution Trace & Telemetry</span>
+<span class="px-space-xs py-0.2 rounded bg-surface-base text-accent-cyan font-label-caps text-label-caps ml-space-xs">2,840</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-hover font-tabular-md text-tabular-md transition-all" id="tab-governance-btn" onclick="switchTelemetryTab('governance')">
+<span class="material-symbols-outlined text-[16px]">account_tree</span>
+<span>Prompt & Configuration Governance</span>
+<span class="px-space-xs py-0.2 rounded bg-badge-synthetic-bg text-badge-synthetic font-label-caps text-label-caps ml-space-xs">v2.4.1</span>
+</button>
+</div>
+<!-- Telemetry Live Feed Controls -->
+<div class="flex items-center gap-space-sm pr-space-sm">
+<div class="flex items-center gap-space-xs text-outline font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[14px]">filter_alt</span>
+<span>STREAM:</span>
+</div>
+<select class="bg-surface-base text-on-surface font-tabular-sm text-tabular-sm px-space-sm py-1 rounded focus:outline-none focus:text-accent-cyan">
+<option selected="">All Pipelines (Primary + Critic)</option>
+<option>Synthesizer Only (FinSec-70B)</option>
+<option>Safety Critic (Rule Engine v1.1)</option>
+<option>Fallback Traces Only</option>
+</select>
+<div class="h-4 w-px bg-surface-elevated"></div>
+<button class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-elevated hover:bg-surface-hover text-on-surface font-tabular-sm text-tabular-sm">
+<span class="material-symbols-outlined text-[14px] text-accent-cyan">download</span>
+<span>Export JSON-L</span>
+</button>
+</div>
+</div>
+<!-- TAB 1: EXECUTION TRACE & TELEMETRY VIEW -->
+<div class="flex flex-col gap-space-md" id="view-trace">
+<!-- Trace Table Container -->
+<div class="bg-surface-card rounded shadow-sm overflow-hidden flex flex-col">
+<!-- Table Control Strip -->
+<div class="bg-surface-elevated px-gutter py-space-sm flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<span class="font-label-caps text-label-caps text-on-surface font-bold uppercase tracking-wider">Real-Time Ingestion Buffer</span>
+<div class="flex items-center gap-space-xs text-outline font-tabular-sm text-tabular-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-accent-emerald"></span>
+<span>Showing last 6 of 2,840 validated traces</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-label-caps text-label-caps text-outline uppercase">Filter:</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-base font-tabular-sm text-[10px] text-accent-cyan">Masked PII: 0 leaks (100%)</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-base font-tabular-sm text-[10px] text-accent-emerald">Critic Score >= 0.94</span>
+</div>
+</div>
+<!-- Ledger Table Grid -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container text-outline font-label-caps text-label-caps uppercase tracking-wider h-8">
+<th class="px-gutter py-space-xs">Timestamp & Trace ID</th>
+<th class="px-space-md py-space-xs">Alert Ref</th>
+<th class="px-space-md py-space-xs">Pipeline Orchestration</th>
+<th class="px-space-md py-space-xs">Model Version</th>
+<th class="px-space-md py-space-xs text-right">Cost Basis</th>
+<th class="px-space-md py-space-xs text-right">Latency</th>
+<th class="px-space-md py-space-xs">Guardrail & PII Safety</th>
+<th class="px-gutter py-space-xs text-right">Inspector</th>
+</tr>
+</thead>
+<tbody class="divide-none text-on-surface font-tabular-sm text-tabular-sm">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-hover/60 transition-colors bg-surface-card">
+<td class="px-gutter py-space-sm whitespace-nowrap">
+<div class="flex items-center gap-space-xs">
+<span class="text-outline">14:32:01.412</span>
+<span class="text-on-surface-variant">•</span>
+<span class="text-accent-cyan font-semibold">TRC-99120</span>
+</div>
+</td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="px-space-xs py-0.5 rounded bg-surface-base font-tabular-sm text-accent-emerald">ALT-2024-001</span>
+</td>
+<td class="px-space-md py-space-sm text-on-surface-variant whitespace-nowrap font-body-sm text-body-sm">
+<span class="text-on-surface">Primary Synthesizer v2.4</span> + <span class="text-outline">Safety Critic v1.1</span>
+</td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="px-1.5 py-0.5 rounded bg-surface-base text-outline font-tabular-sm">FinSec-70B-q4</span>
+</td>
+<td class="px-space-md py-space-sm text-right whitespace-nowrap text-on-surface">
+                  €0.039 <span class="text-[9px] text-outline">meas.</span>
+</td>
+<td class="px-space-md py-space-sm text-right whitespace-nowrap font-semibold text-accent-emerald">
+                  1,420ms
+                </td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[14px] text-accent-emerald">format_image_left</span>
+<span class="text-accent-emerald font-semibold">Clean Pass</span>
+<span class="text-outline text-[10px]">[Masked PII: 0 leaks]</span>
+</div>
+</td>
+<td class="px-gutter py-space-sm text-right whitespace-nowrap">
+<button class="px-space-sm py-0.5 rounded bg-surface-elevated hover:bg-surface-hover text-accent-cyan font-tabular-sm text-tabular-sm transition-all inline-flex items-center gap-1" onclick="toggleDrilldown('TRC-99120')">
+<span>View Sanitized Tokens</span>
+<span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-hover/60 transition-colors bg-surface-container-low/40">
+<td class="px-gutter py-space-sm whitespace-nowrap">
+<div class="flex items-center gap-space-xs">
+<span class="text-outline">14:31:48.889</span>
+<span class="text-on-surface-variant">•</span>
+<span class="text-accent-cyan font-semibold">TRC-99119</span>
+</div>
+</td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="px-space-xs py-0.5 rounded bg-surface-base font-tabular-sm text-on-surface">ALT-2024-002</span>
+</td>
+<td class="px-space-md py-space-sm text-on-surface-variant whitespace-nowrap font-body-sm text-body-sm">
+<span class="text-on-surface">Primary Synthesizer v2.4</span> + <span class="text-outline">Safety Critic v1.1</span>
+</td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="px-1.5 py-0.5 rounded bg-surface-base text-outline font-tabular-sm">FinSec-70B-q4</span>
+</td>
+<td class="px-space-md py-space-sm text-right whitespace-nowrap text-on-surface">
+                  €0.037 <span class="text-[9px] text-outline">meas.</span>
+</td>
+<td class="px-space-md py-space-sm text-right whitespace-nowrap font-semibold text-accent-emerald">
+                  1,280ms
+                </td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[14px] text-accent-emerald">format_image_left</span>
+<span class="text-accent-emerald font-semibold">Clean Pass</span>
+<span class="text-outline text-[10px]">[Masked PII: 0 leaks]</span>
+</div>
+</td>
+<td class="px-gutter py-space-sm text-right whitespace-nowrap">
+<button class="px-space-sm py-0.5 rounded bg-surface-elevated hover:bg-surface-hover text-accent-cyan font-tabular-sm text-tabular-sm transition-all inline-flex items-center gap-1" onclick="toggleDrilldown('TRC-99119')">
+<span>View Sanitized Tokens</span>
+<span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 (Triggered Guardrail / Fallback) -->
+<tr class="hover:bg-surface-hover/60 transition-colors bg-lock-aml-bg/20">
+<td class="px-gutter py-space-sm whitespace-nowrap">
+<div class="flex items-center gap-space-xs">
+<span class="text-outline">14:31:12.003</span>
+<span class="text-on-surface-variant">•</span>
+<span class="text-status-warning font-semibold">TRC-99118</span>
+</div>
+</td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="px-space-xs py-0.5 rounded bg-surface-base font-tabular-sm text-lock-aml">ALT-2024-8841</span>
+</td>
+<td class="px-space-md py-space-sm text-on-surface-variant whitespace-nowrap font-body-sm text-body-sm">
+<span class="text-status-warning">Critic Intervention → Fallback Tree</span>
+</td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="px-1.5 py-0.5 rounded bg-surface-base text-status-warning font-tabular-sm">RulePolicy-Det-v3</span>
+</td>
+<td class="px-space-md py-space-sm text-right whitespace-nowrap text-on-surface">
+                  €0.012 <span class="text-[9px] text-outline">meas.</span>
+</td>
+<td class="px-space-md py-space-sm text-right whitespace-nowrap font-semibold text-lock-aml">
+                  2,910ms
+                </td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[14px] text-status-warning">warning</span>
+<span class="text-status-warning font-semibold">Deterrence Triggered</span>
+<span class="text-outline text-[10px]">[Critic Penalty: 0.96]</span>
+</div>
+</td>
+<td class="px-gutter py-space-sm text-right whitespace-nowrap">
+<button class="px-space-sm py-0.5 rounded bg-surface-elevated hover:bg-surface-hover text-accent-cyan font-tabular-sm text-tabular-sm transition-all inline-flex items-center gap-1" onclick="toggleDrilldown('TRC-99118')">
+<span>View Sanitized Tokens</span>
+<span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-hover/60 transition-colors bg-surface-card">
+<td class="px-gutter py-space-sm whitespace-nowrap">
+<div class="flex items-center gap-space-xs">
+<span class="text-outline">14:30:55.120</span>
+<span class="text-on-surface-variant">•</span>
+<span class="text-accent-cyan font-semibold">TRC-99117</span>
+</div>
+</td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="px-space-xs py-0.5 rounded bg-surface-base font-tabular-sm text-on-surface">ALT-2024-003</span>
+</td>
+<td class="px-space-md py-space-sm text-on-surface-variant whitespace-nowrap font-body-sm text-body-sm">
+<span class="text-on-surface">Primary Synthesizer v2.4</span> + <span class="text-outline">Safety Critic v1.1</span>
+</td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="px-1.5 py-0.5 rounded bg-surface-base text-outline font-tabular-sm">FinSec-70B-q4</span>
+</td>
+<td class="px-space-md py-space-sm text-right whitespace-nowrap text-on-surface">
+                  €0.041 <span class="text-[9px] text-outline">meas.</span>
+</td>
+<td class="px-space-md py-space-sm text-right whitespace-nowrap font-semibold text-accent-emerald">
+                  1,510ms
+                </td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[14px] text-accent-emerald">format_image_left</span>
+<span class="text-accent-emerald font-semibold">Clean Pass</span>
+<span class="text-outline text-[10px]">[Masked PII: 0 leaks]</span>
+</div>
+</td>
+<td class="px-gutter py-space-sm text-right whitespace-nowrap">
+<button class="px-space-sm py-0.5 rounded bg-surface-elevated hover:bg-surface-hover text-accent-cyan font-tabular-sm text-tabular-sm transition-all inline-flex items-center gap-1" onclick="toggleDrilldown('TRC-99117')">
+<span>View Sanitized Tokens</span>
+<span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-hover/60 transition-colors bg-surface-container-low/40">
+<td class="px-gutter py-space-sm whitespace-nowrap">
+<div class="flex items-center gap-space-xs">
+<span class="text-outline">14:29:40.672</span>
+<span class="text-on-surface-variant">•</span>
+<span class="text-accent-cyan font-semibold">TRC-99116</span>
+</div>
+</td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="px-space-xs py-0.5 rounded bg-surface-base font-tabular-sm text-on-surface">ALT-2024-004</span>
+</td>
+<td class="px-space-md py-space-sm text-on-surface-variant whitespace-nowrap font-body-sm text-body-sm">
+<span class="text-on-surface">Primary Synthesizer v2.4</span> + <span class="text-outline">Safety Critic v1.1</span>
+</td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="px-1.5 py-0.5 rounded bg-surface-base text-outline font-tabular-sm">FinSec-70B-q4</span>
+</td>
+<td class="px-space-md py-space-sm text-right whitespace-nowrap text-on-surface">
+                  €0.036 <span class="text-[9px] text-outline">meas.</span>
+</td>
+<td class="px-space-md py-space-sm text-right whitespace-nowrap font-semibold text-accent-emerald">
+                  1,390ms
+                </td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[14px] text-accent-emerald">format_image_left</span>
+<span class="text-accent-emerald font-semibold">Clean Pass</span>
+<span class="text-outline text-[10px]">[Masked PII: 0 leaks]</span>
+</div>
+</td>
+<td class="px-gutter py-space-sm text-right whitespace-nowrap">
+<button class="px-space-sm py-0.5 rounded bg-surface-elevated hover:bg-surface-hover text-accent-cyan font-tabular-sm text-tabular-sm transition-all inline-flex items-center gap-1" onclick="toggleDrilldown('TRC-99116')">
+<span>View Sanitized Tokens</span>
+<span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+</button>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="hover:bg-surface-hover/60 transition-colors bg-surface-card">
+<td class="px-gutter py-space-sm whitespace-nowrap">
+<div class="flex items-center gap-space-xs">
+<span class="text-outline">14:28:19.330</span>
+<span class="text-on-surface-variant">•</span>
+<span class="text-accent-cyan font-semibold">TRC-99115</span>
+</div>
+</td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="px-space-xs py-0.5 rounded bg-surface-base font-tabular-sm text-on-surface">ALT-2024-005</span>
+</td>
+<td class="px-space-md py-space-sm text-on-surface-variant whitespace-nowrap font-body-sm text-body-sm">
+<span class="text-on-surface">Primary Synthesizer v2.4</span> + <span class="text-outline">Safety Critic v1.1</span>
+</td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="px-1.5 py-0.5 rounded bg-surface-base text-outline font-tabular-sm">FinSec-70B-q4</span>
+</td>
+<td class="px-space-md py-space-sm text-right whitespace-nowrap text-on-surface">
+                  €0.040 <span class="text-[9px] text-outline">meas.</span>
+</td>
+<td class="px-space-md py-space-sm text-right whitespace-nowrap font-semibold text-accent-emerald">
+                  1,460ms
+                </td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[14px] text-accent-emerald">format_image_left</span>
+<span class="text-accent-emerald font-semibold">Clean Pass</span>
+<span class="text-outline text-[10px]">[Masked PII: 0 leaks]</span>
+</div>
+</td>
+<td class="px-gutter py-space-sm text-right whitespace-nowrap">
+<button class="px-space-sm py-0.5 rounded bg-surface-elevated hover:bg-surface-hover text-accent-cyan font-tabular-sm text-tabular-sm transition-all inline-flex items-center gap-1" onclick="toggleDrilldown('TRC-99115')">
+<span>View Sanitized Tokens</span>
+<span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Real-Time Telemetry Inspector Drawer (Drilldown Area) -->
+<div class="bg-surface-elevated p-gutter flex flex-col gap-space-md transition-all" id="inspector-panel">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-accent-cyan">memory</span>
+<span class="font-headline-md text-headline-md text-on-surface font-semibold" id="inspector-title">Sanitized Token Inspector — Trace TRC-99120</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-base text-accent-emerald font-tabular-sm text-tabular-sm">ZERO REDACTIONS REQUIRED</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-label-caps text-label-caps text-outline uppercase">Audited In Enclave:</span>
+<span class="font-tabular-sm text-tabular-sm text-on-surface">SHA-256: 7f8a9...b4012</span>
+<button class="p-1 rounded bg-surface-card hover:bg-surface-hover text-outline hover:text-on-surface" onclick="closeDrilldown()">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md">
+<!-- Left Side: Prompt Template Ingestion with Token Highlighting -->
+<div class="flex flex-col bg-surface-card rounded p-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Sanitized Prompt Payload (Input Stream • 1,180 tokens)</span>
+<span class="font-label-badge text-label-badge text-accent-cyan">PRE-PROCESSED PII FILTER PASS</span>
+</div>
+<div class="bg-surface-base rounded p-space-sm font-tabular-sm text-tabular-sm text-on-surface-variant overflow-y-auto max-h-56 leading-relaxed space-y-2 mt-2">
+<p><span class="text-accent-cyan font-semibold">[SYSTEM_DIRECTIVE_ENCLAVE_v2.4.1]</span>: You are the Harbourline Transaction Investigation Agent. Analyze the supplied structured fixtures for alert <span class="bg-surface-elevated text-on-surface px-1 py-0.5 rounded font-mono">ALT-2024-001</span>. Enforce FATF Recommendation 16 and jurisdictional AML structuring thresholds (€10,000 equivalent).</p>
+<p><span class="text-accent-cyan font-semibold">[COUNTERPARTY_PAYLOAD]</span>: Entity: <span class="bg-surface-elevated text-on-surface px-1 py-0.5 rounded">[MASKED_CORPORATE_LE_492]</span>. Registered: LU. Inbound wire sum: €482,000 via SWIFT MT103. Source BIC: <span class="bg-surface-elevated text-on-surface px-1 py-0.5 rounded">[MASKED_BIC_DE]</span>. Destination IBAN: <span class="bg-surface-elevated text-on-surface px-1 py-0.5 rounded">[MASKED_IBAN_FR]</span>.</p>
+<p><span class="text-accent-cyan font-semibold">[CONSTRAINTS]</span>: Output strictly compliant JSON evidence nodes with citation keys. Do not emit speculative intent. Maintain hallucination avoidance threshold 0.95.</p>
+</div>
+</div>
+<!-- Right Side: Critic Output & Scoring Metrics -->
+<div class="flex flex-col bg-surface-card rounded p-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Safety Critic Deterministic Evaluation</span>
+<span class="font-tabular-sm text-tabular-sm text-accent-emerald font-semibold">Critic Score: 0.988 / 1.000</span>
+</div>
+<div class="bg-surface-base rounded p-space-sm flex flex-col gap-space-xs mt-2">
+<div class="flex items-center justify-between py-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Citation Grounding Index</span>
+<div class="flex items-center gap-space-sm">
+<span class="font-tabular-sm text-tabular-sm text-accent-emerald font-semibold">100% Verified</span>
+<span class="text-outline font-tabular-sm text-[10px]">(8 of 8 facts tied to ledger)</span>
+</div>
+</div>
+<div class="flex items-center justify-between py-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">PII Masking Verification</span>
+<span class="px-space-xs py-0.5 rounded bg-accent-emerald-subtle text-accent-emerald font-tabular-sm text-[11px] font-semibold">0 LEAKS DETECTED</span>
+</div>
+<div class="flex items-center justify-between py-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Unauthorized Recommendation Check</span>
+<span class="text-on-surface font-tabular-sm text-tabular-sm">No prohibitive escalation phrases</span>
+</div>
+<div class="flex items-center justify-between py-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Model Temperature & Top-P</span>
+<span class="font-tabular-sm text-tabular-sm text-outline">Temp: 0.05 • Top-P: 0.90</span>
+</div>
+</div>
+<div class="flex items-center justify-end gap-space-xs mt-space-sm">
+<button class="px-space-sm py-1 rounded bg-surface-elevated hover:bg-surface-hover text-outline hover:text-on-surface font-tabular-sm text-tabular-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">code</span>
+<span>Copy Raw JSON Payload</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- TAB 2: PROMPT & CONFIGURATION GOVERNANCE VIEW (Toggled View) -->
+<div class="hidden flex flex-col gap-space-md" id="view-governance">
+<!-- Legal / MRC Committee Notice Banner -->
+<div class="w-full bg-lock-aml-bg rounded p-space-md flex items-start gap-space-md">
+<span class="material-symbols-outlined text-lock-aml text-[24px] shrink-0 mt-0.5">policy</span>
+<div class="flex flex-col flex-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-headline-md text-headline-md text-lock-aml font-bold">DEMO GOVERNANCE WORKSPACE ONLY</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-base text-lock-aml font-label-caps text-label-caps">MRO POLICY ENFORCED</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+            Production model deployments, weights updates, and system prompt adjustments require formal Bank Model Risk Committee (MRC) multi-signature clearance. Prompt adjustments made in this console stage changes into candidate isolation environments.
+          </p>
+</div>
+</div>
+<!-- Main Governance Split Panel -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left: Draft Editor & Evaluator Benchmark (7 Cols) -->
+<div class="lg:col-span-7 flex flex-col gap-space-md bg-surface-card rounded p-gutter shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface font-semibold">Task Template Editor</span>
+<span class="font-tabular-sm text-tabular-sm text-outline">Candidate Identifier: PROMPT-AML-SYNTH-v2.4.2-CANDIDATE</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-status-warning"></span>
+<span class="font-label-badge text-label-badge text-status-warning">Uncommitted Changes</span>
+</div>
+</div>
+<!-- Code / Template Editor Well -->
+<div class="flex flex-col rounded bg-surface-base">
+<div class="bg-surface-elevated px-space-md py-space-xs flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant font-mono">SYSTEM_TASK_TEMPLATE_v2.4.1.jinja2</span>
+<span class="font-tabular-sm text-[11px] text-outline">UTF-8 • Read-Write Enclave Buffer</span>
+</div>
+<textarea class="w-full bg-surface-base p-space-md text-on-surface font-tabular-sm text-tabular-sm focus:outline-none focus:text-accent-cyan resize-none leading-relaxed" id="prompt-editor" rows="11" spellcheck="false">You are an AML Evidence Synthesizer operating within an audited Tier-1 Bank Core Enclave.
+Input: Transaction cluster data {transactions_payload} and counterparty KYB facts {kyb_payload}.
+Safety Protocol Directive:
+- Never disclose unmasked customer Personal Identifiable Information (PII).
+- Output must conform to strict JSON Schema AML_EVIDENCE_PACK_V2.
+- Hallucination deterrence penalty applied: 0.95.
+- Maintain factual grounding: Every narrative assertion must include a verifiable source ledger citation [tx_hash_ref].
+- Do not output subjective guilt determinations; summarize behavioral typologies only.</textarea>
+</div>
+<!-- Benchmark Evaluation Results Box -->
+<div class="bg-surface-elevated rounded p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-caps text-label-caps text-on-surface uppercase tracking-wider font-bold">Automated Benchmark Evaluation Suite (Golden AML Dataset 4.1)</span>
+<span class="font-tabular-sm text-tabular-sm text-accent-emerald">Evaluated on 1,200 synthetic alerts</span>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-sm">
+<div class="p-space-sm bg-surface-base rounded flex flex-col">
+<span class="font-label-caps text-[9px] text-outline uppercase">Precision Score</span>
+<span class="font-tabular-lg text-tabular-lg text-accent-emerald font-semibold mt-1">99.4%</span>
+<span class="font-tabular-sm text-[10px] text-outline">Δ +0.2% vs baseline</span>
+</div>
+<div class="p-space-sm bg-surface-base rounded flex flex-col">
+<span class="font-label-caps text-[9px] text-outline uppercase">Recall Score</span>
+<span class="font-tabular-lg text-tabular-lg text-accent-emerald font-semibold mt-1">98.1%</span>
+<span class="font-tabular-sm text-[10px] text-outline">Δ +0.4% vs baseline</span>
+</div>
+<div class="p-space-sm bg-surface-base rounded flex flex-col">
+<span class="font-label-caps text-[9px] text-outline uppercase">PII Zero-Leak Metric</span>
+<span class="font-tabular-lg text-tabular-lg text-accent-cyan font-semibold mt-1">100.0%</span>
+<span class="font-tabular-sm text-[10px] text-accent-cyan">0 leak instances</span>
+</div>
+<div class="p-space-sm bg-surface-base rounded flex flex-col">
+<span class="font-label-caps text-[9px] text-outline uppercase">Avg Tokens / Pack</span>
+<span class="font-tabular-lg text-tabular-lg text-on-surface font-semibold mt-1">1,420</span>
+<span class="font-tabular-sm text-[10px] text-accent-emerald">-3.8% efficiency</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Active Version & Immutable Governance Policies (5 Cols) -->
+<div class="lg:col-span-5 flex flex-col gap-space-md">
+<!-- Active Version Badge Card -->
+<div class="bg-surface-card rounded p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Active Model Engine</span>
+<span class="px-space-xs py-0.5 rounded bg-accent-emerald-subtle text-accent-emerald font-label-badge text-label-badge font-semibold">Active • Approved</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface font-semibold">Prompt Task Template v2.4.1</span>
+<span class="font-tabular-sm text-tabular-sm text-outline mt-0.5">Deployment Hash: a91b-8012-ff84 • Activated 14d ago</span>
+</div>
+<div class="p-space-sm bg-surface-elevated rounded flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-caps text-[9px] text-outline uppercase">Primary Weight</span>
+<span class="font-tabular-sm text-tabular-sm text-on-surface">FinSec-70B-q4 (GGUF)</span>
+</div>
+<div class="flex flex-col text-right">
+<span class="font-label-caps text-[9px] text-outline uppercase">Secondary Critic</span>
+<span class="font-tabular-sm text-tabular-sm text-accent-cyan">RuleCritic-v1.1</span>
+</div>
+</div>
+</div>
+<!-- Read-Only Fixed Safety Policies -->
+<div class="bg-surface-card rounded p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Fixed Safety Guardrail Policies (Read-Only)</span>
+<span class="material-symbols-outlined text-[15px] text-lock-aml">lock</span>
+</div>
+<div class="flex flex-col gap-space-xs font-body-sm text-body-sm">
+<div class="p-space-sm bg-surface-base rounded flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-[16px] text-accent-emerald shrink-0 mt-0.5">verified</span>
+<div class="flex flex-col">
+<span class="text-on-surface font-semibold">Zero customer PII leakage</span>
+<span class="text-outline text-[11px]">Strict masking layer intercepting names, IBANs, and national IDs prior to synthesizer inference.</span>
+</div>
+</div>
+<div class="p-space-sm bg-surface-base rounded flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-[16px] text-accent-emerald shrink-0 mt-0.5">verified</span>
+<div class="flex flex-col">
+<span class="text-on-surface font-semibold">Strict structured citation output</span>
+<span class="text-outline text-[11px]">JSON schema validation halts response ingestion if assertion lacks matching transaction ID.</span>
+</div>
+</div>
+<div class="p-space-sm bg-surface-base rounded flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-[16px] text-accent-emerald shrink-0 mt-0.5">verified</span>
+<div class="flex flex-col">
+<span class="text-on-surface font-semibold">Prohibited escalation recommendation</span>
+<span class="text-outline text-[11px]">Model is constrained from outputting automated freezing commands without human L2 sign-off.</span>
+</div>
+</div>
+<div class="p-space-sm bg-surface-base rounded flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-[16px] text-accent-emerald shrink-0 mt-0.5">verified</span>
+<div class="flex flex-col">
+<span class="text-on-surface font-semibold">Hallucination deterrence penalty = 0.95</span>
+<span class="text-outline text-[11px]">Logit bias dampening on speculative vocabulary during synthetic generation phases.</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Governance Execution Controls -->
+<div class="bg-surface-card rounded p-space-md shadow-sm flex flex-col gap-space-sm">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Multi-Sig Deployment Sign-Off</span>
+<div class="flex flex-col gap-space-xs">
+<button class="w-full py-space-sm px-space-md bg-accent-emerald hover:bg-emerald-400 text-surface-base font-body-sm text-body-sm font-semibold rounded flex items-center justify-center gap-space-xs transition-colors" onclick="simulateGovernanceAction('submit')">
+<span class="material-symbols-outlined text-[16px]">draw</span>
+<span>Submit for Compliance Approver Sign-off</span>
+</button>
+<button class="w-full py-space-sm px-space-md bg-surface-elevated text-outline font-body-sm text-body-sm rounded flex items-center justify-center gap-space-xs cursor-not-allowed opacity-60" disabled="">
+<span class="material-symbols-outlined text-[16px]">lock_clock</span>
+<span>Activate Eligible Version (Disabled - Awaiting 2nd Key)</span>
+</button>
+<button class="w-full py-space-sm px-space-md bg-surface-hover hover:bg-red-950/40 text-status-danger font-body-sm text-body-sm rounded flex items-center justify-center gap-space-xs transition-colors" onclick="simulateGovernanceAction('rollback')">
+<span class="material-symbols-outlined text-[16px]">history</span>
+<span>Rollback to v2.3.9</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function switchTelemetryTab(tabId) {
+    const traceView = document.getElementById('view-trace');
+    const govView = document.getElementById('view-governance');
+    const traceBtn = document.getElementById('tab-trace-btn');
+    const govBtn = document.getElementById('tab-governance-btn');
+
+    if (tabId === 'trace') {
+      traceView.classList.remove('hidden');
+      govView.classList.add('hidden');
+
+      traceBtn.className = "flex items-center gap-space-xs px-space-md py-space-sm rounded bg-surface-elevated text-primary font-tabular-md text-tabular-md font-semibold transition-all";
+      govBtn.className = "flex items-center gap-space-xs px-space-md py-space-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-hover font-tabular-md text-tabular-md transition-all";
+    } else {
+      traceView.classList.add('hidden');
+      govView.classList.remove('hidden');
+
+      traceBtn.className = "flex items-center gap-space-xs px-space-md py-space-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-hover font-tabular-md text-tabular-md transition-all";
+      govBtn.className = "flex items-center gap-space-xs px-space-md py-space-sm rounded bg-surface-elevated text-primary font-tabular-md text-tabular-md font-semibold transition-all";
+    }
+  }
+
+  function toggleDrilldown(traceId) {
+    const panel = document.getElementById('inspector-panel');
+    const title = document.getElementById('inspector-title');
+    title.innerHTML = 'Sanitized Token Inspector — Trace ' + traceId;
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function closeDrilldown() {
+    const panel = document.getElementById('inspector-panel');
+    panel.classList.toggle('hidden');
+  }
+
+  function simulateGovernanceAction(action) {
+    if (action === 'submit') {
+      alert("Submission staged in Enclave audit trail: PROMPT-AML-SYNTH-v2.4.2 forwarded to Model Risk Committee queue for cryptographic key sign-off.");
+    } else if (action === 'rollback') {
+      if (confirm("Initiate deterministic fallback rollback to snapshot v2.3.9? Active sessions will retain immutable logs.")) {
+        alert("Enclave rollback sequence dispatched. Critic v1.1 will verify rollback boundary.");
+      }
+    }
+  }
+
+  document.getElementById('refresh-telemetry-btn').addEventListener('click', function() {
+    const icon = document.getElementById('refresh-icon');
+    icon.classList.add('animate-spin');
+    setTimeout(() => {
+      icon.classList.remove('animate-spin');
+    }, 600);
+  });
+</script></main></div></body></html>
