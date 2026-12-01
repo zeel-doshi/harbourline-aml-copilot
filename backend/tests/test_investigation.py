@@ -1431,3 +1431,115 @@ def test_configuration_governance_runtime_metadata_distinguishes_groq_from_legac
         assert oversight["active_runtime"]["model"] == "openai/gpt-oss-20b"
         assert "analyst" not in oversight["versions"][0]
 
+
+def test_financial_semantics_validator_blocks_regressions_and_controlled_provider_defects(app):
+    import httpx
+    from backend.conversation_providers import Groq
+    from backend.conversation_response import valid_grounded_prose
+
+    alt1_evidence = [
+        {"id": "E01", "tool": "trigger", "label": "Vendor trigger", "text": "Rapid movement of funds", "safe": "Vendor trigger: Rapid movement of funds"},
+        {"id": "E02", "tool": "trigger", "label": "Vendor observed activity", "text": "412500.31", "safe": "Vendor observed activity: 412500.31"},
+        {"id": "E03", "tool": "trigger", "label": "Fictional vendor threshold", "text": "150000.00", "safe": "Fictional vendor threshold: 150000.00"},
+        {"id": "E04", "tool": "trigger", "label": "Threshold comparison",
+         "text": "Observed value (₹4,12,500.31) exceeded the fictional vendor threshold (₹1,50,000.00) by ₹2,62,500.31.",
+         "safe": "Observed value (₹4,12,500.31) exceeded the fictional vendor threshold (₹1,50,000.00) by ₹2,62,500.31."},
+        {"id": "E05", "tool": "trigger", "label": "Monitored activity",
+         "text": "The extract shows an incoming NEFT credit of INR 430000.20 at 2026-11-23T12:00:00+00:00, followed 8 hours later by an outgoing NEFT debit of INR 412500.31 at 2026-11-23T20:00:00+00:00.",
+         "safe": "The extract shows an incoming NEFT credit of ₹4,30,000.20 at 23 Nov 2026, 17:30 IST, followed 8 hours later by an outgoing NEFT debit of ₹4,12,500.31 at 24 Nov 2026, 01:30 IST."},
+        {"id": "E06", "tool": "gaps", "label": "Evidence limitations",
+         "text": "No recorded gap in the selected evidence pack.",
+         "safe": "No recorded gap in the selected evidence pack (reflects selected pack checks only; does not prove completeness)."},
+        {"id": "E07", "tool": "policies", "label": "AML Investigation SOP",
+         "text": "Verify the alert rule, review window, transaction cutoff and triggering activity.",
+         "safe": "Verify the alert rule, review window, transaction cutoff and triggering activity."},
+    ]
+    refs = [row["id"] for row in alt1_evidence]
+    good = (
+        "An incoming NEFT credit of ₹4,30,000.20 on 23 Nov 2026, 17:30 IST was followed 8 hours later by an outgoing NEFT debit of ₹4,12,500.31 on 24 Nov 2026, 01:30 IST [E01, E05]. "
+        "The observed value of ₹4,12,500.31 exceeded the ₹1,50,000.00 threshold by ₹2,62,500.31 [E02, E03, E04].\n\n"
+        "- No recorded gap appears in the selected pack, though this does not establish that counterparty details are complete; verify the alert rule and transaction cutoff under the SOP [E06, E07]."
+    )
+    assert valid_grounded_prose(good, refs, alt1_evidence, intent="guidance")
+    # Every regression & negative semantic control must be rejected
+    bad_cases = [
+        "The outgoing NEFT debit of ₹4,12,500.31 fell below the ₹1,50,000.00 threshold [E02, E03, E04].",
+        "The outgoing NEFT debit of ₹4,12,500.31 occurred on 23 Nov 2026, 01:30 IST and exceeded ₹1,50,000.00 [E02, E03, E05].",
+        "The incoming NEFT credit of ₹4,30,000.20 arrived at 17:30 without timezone label [E05].",
+        "An outgoing credit of ₹4,12,500.31 exceeded ₹1,50,000.00 [E02, E03, E05].",
+        "There is no recorded gap, so the evidence is complete [E06, E07].",
+        "The 8-hour timing confirms the same funds moved to the same counterparty [E05, E07].",
+        "Only the trigger of ₹4,12,500.31 exceeded ₹1,50,000.00 [E02, E03, E04].",  # omits guidance policies/gaps
+    ]
+    for bad in bad_cases:
+        assert not valid_grounded_prose(bad, refs, alt1_evidence, intent="guidance"), bad
+
+    # Controlled Groq provider negative tests: bad outputs must fall back cleanly, never verify
+    mode = {"case": "threshold_reversal"}
+
+    def controlled_endpoint(req):
+        wire = json.loads(req.content)
+        schema = wire["response_format"]["json_schema"]["schema"]
+        assert "minItems" not in json.dumps(schema) and "maxItems" not in json.dumps(schema)
+        data = json.loads(wire["messages"][1]["content"])
+        if "selected" in data:
+            return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": encode({"verdict": "pass", "issues": []})}}]})
+        ids = [entry["id"] for entry in data["authorised_evidence"]]
+        payloads = {
+            "threshold_reversal": {"references": ids, "lead": "direct", "prose": f"₹4,12,500.31 fell below the ₹1,50,000.00 threshold [{', '.join(ids)}]."},
+            "unsupported_ref": {"references": [*ids, "E99"], "lead": "direct", "prose": f"Unsupported reference [E99] [{ids[0]}]."},
+            "privacy_leak": {"references": ids, "lead": "direct", "prose": f"Account SYN-A-001 exceeded ₹1,50,000.00 [{', '.join(ids)}]."},
+            "prohibited_action": {"references": ids, "lead": "direct", "prose": f"Recommend escalating this suspicious activity and file an STR [{', '.join(ids)}]."},
+        }
+        return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": encode(payloads[mode["case"]])}}]})
+
+    app.state.mode = "live"
+    app.state.assistant_provider = Groq("stub", "openai/gpt-oss-20b", alias="primary", transport=httpx.MockTransport(controlled_endpoint))
+    with client(app) as c:
+        l1 = login(c, "l1")
+        for key in ("threshold_reversal", "unsupported_ref", "privacy_leak", "prohibited_action"):
+            mode["case"] = key
+            ans = ask(c, l1, "Can you check the issue and what needs to be done here?", alert="ALT-001")
+            assert ans["status"] == "fallback" and ans["reason"] == "validation_failure", (key, ans)
+            assert "exceeded" in ans["narrative"]["direct"][0]["text"]
+            assert "24 Nov 2026, 01:30 IST" in ans["narrative"]["direct"][0]["text"]
+            assert "fell below" not in str(ans["narrative"])
+
+
+def test_natural_language_multipart_broad_docs_and_like_for_like_comparisons(app):
+    with client(app) as c:
+        l1 = login(c, "l1")
+        greet = ask(c, l1, "Hi, can you help me investigate this?", alert="ALT-001")
+        assert greet["status"] == "local" and greet["tools"] == ["trigger", "gaps"]
+
+        multipart = ask(c, l1, "Can you check the issue and what needs to be done here?", alert="ALT-001")
+        assert set(multipart["tools"]) >= {"trigger", "gaps", "policies"}
+        assert "₹4,12,500.31" in multipart["narrative"]["direct"][0]["text"]
+
+        docs1 = ask(c, l1, "Can you grab the documents and summarise them if anything is missing?", alert="ALT-001")
+        assert set(docs1["tools"]) == {"documents", "gaps"}
+        assert {row["document"]["kind"] for row in docs1["items"] if row["document"]} >= {"kyc", "statement", "declaration"}
+
+        docs6 = ask(c, l1, "Can you check the documents and tell me what is missing?", alert="ALT-006")
+        assert set(docs6["tools"]) == {"documents", "gaps"}
+        assert {row["document"]["kind"] for row in docs6["items"] if row["document"]} == {
+            "business", "declaration", "ownership", "relationship", "statement", "policy"}
+        assert "no kyc pdf" in str(docs6["items"]).lower() or "missing" in str(docs6["items"]).lower()
+
+        cmp1 = ask(c, l1, "Is this unusual compared with earlier activity?", alert="ALT-001")
+        assert cmp1["tools"] == ["transactions"]
+        assert "Historical channel comparison" in str(cmp1["items"]) and "NEFT debit" in str(cmp1["items"])
+
+        cmp2 = ask(c, l1, "Is this unusual compared with earlier activity?", alert="ALT-002")
+        assert cmp2["tools"] == ["transactions"]
+        assert "Historical cash comparison" in str(cmp2["items"])
+
+        cmp4 = ask(c, l1, "How does it compare with historical activity?", alert="ALT-004")
+        assert cmp4["tools"] == ["transactions"]
+        assert "Dormancy historical comparison" in str(cmp4["items"])
+
+        inc1 = ask(c, l1, "Is this consistent with the customer's income?", alert="ALT-001")
+        assert "transactions" in inc1["tools"]
+        assert "Activity comparison with declaration" in str(inc1["items"])
+
+

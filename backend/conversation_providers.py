@@ -22,6 +22,15 @@ def rate_limits(headers):
     return limits or None
 
 
+def _groq_schema(node):
+    """Strip array length keywords that trigger Groq strict json_validate_failed while keeping Python validation."""
+    if isinstance(node, list):
+        return [_groq_schema(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    return {key: _groq_schema(value) for key, value in node.items() if key not in {"minItems", "maxItems"}}
+
+
 class Groq:
     provider_name = "Groq"
 
@@ -42,7 +51,7 @@ class Groq:
             {"role": "user", "content": contract["contents"][0]["parts"][0]["text"]},
         ], "max_completion_tokens": self.output_tokens, "stream": False,
             "response_format": {"type": "json_schema", "json_schema": {
-                "name": "harbourline_workspace", "strict": True, "schema": config["responseJsonSchema"]}}}
+                "name": "harbourline_workspace", "strict": True, "schema": _groq_schema(config["responseJsonSchema"])}}}
 
     async def __call__(self, contract):
         payload = self.wire_payload(contract)

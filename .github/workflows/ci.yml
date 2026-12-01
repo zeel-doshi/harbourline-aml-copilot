@@ -1,0 +1,160 @@
+name: Harbourline CI/CD
+
+on:
+  push:
+    branches:
+      - main
+      - "refactor/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+
+jobs:
+  test:
+    name: Automated Tests & Oracle Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install, test, and build frontend
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend test
+          npm --prefix frontend run build
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python dependencies
+        run: python -m pip install --no-cache-dir -r requirements.txt
+
+      - name: Run backend regression suite
+        run: python -m pytest backend/tests/ -q
+
+      - name: Run independent oracle and offline rebuild checks
+        run: |
+          python -m evaluation.verify_oracle
+          python -m evaluation.run_rebuild --output /tmp/rebuild-ci.json
+
+  security-scan:
+    name: Dependency Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Audit frontend dependencies
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend audit --audit-level=high
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Audit Python dependencies with pip-audit
+        run: |
+          python -m pip install --no-cache-dir pip-audit
+          pip-audit -r requirements.txt
+
+  container-build-scan-publish:
+    name: Container Build, Persistent Storage Verification, Trivy Scan & GHCR Publish
+    needs: [test, security-scan]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=ref,event=branch
+            type=sha,prefix={{branch}}-
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build local image for verification and scanning
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: harbourline-ci:scan
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify non-root user, persistent storage, and /api/health inside container
+        run: |
+          docker volume create harbourline_ci_data
+          docker run --rm -v harbourline_ci_data:/app/.local harbourline-ci:scan \
+            python -c "from backend.seed import seed; from backend.banking import initialize_banking; from backend.investigation import initialize; p='/app/.local/harbourline.sqlite3'; seed(p); initialize_banking(p); initialize(p)"
+          docker run --rm -v harbourline_ci_data:/app/.local harbourline-ci:scan \
+            python -c "import sqlite3, os; db=sqlite3.connect('/app/.local/harbourline.sqlite3'); assert db.execute('SELECT count(*) FROM alerts').fetchone()[0]==30; assert os.geteuid()!=0"
+          docker run -d --name harbourline-smoke -v harbourline_ci_data:/app/.local harbourline-ci:scan
+          for i in $(seq 1 20); do
+            if docker exec harbourline-smoke python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2).read().decode())"; then
+              break
+            fi
+            sleep 1
+          done
+          docker exec harbourline-smoke python -c "import urllib.request, json; r=json.loads(urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2).read()); assert r=={'status':'ok'}"
+          docker rm -f harbourline-smoke
+          docker volume rm harbourline_ci_data
+
+      - name: Scan container image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: harbourline-ci:scan
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+
+      - name: Log in to private GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push container image to private GHCR
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

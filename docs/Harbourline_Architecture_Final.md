@@ -297,3 +297,24 @@ reset cooldowns, Critic gating, privacy/access checks, and human confirmation re
 `input`/`output`/`thinking`/`cached`/`known_total_tokens`, `avg_latency_ms`, `validation_failures`,
 `fallback_tasks`, `estimated_micro`, `actual_billed_usd: null`) and per-agent breakdowns across
 matching `assistant_calls` without double-counting reasoning tokens, cached subsets, or shared calls.
+
+### Final Conversational Grounding, Semantic Validation, and Multi-Rule Comparison
+
+- **Canonical semantic verification:** `trigger_context` emits a deterministic `Threshold comparison`
+  fact alongside `Monitored activity`. `safe_projection` supplies item labels, IST-formatted
+  timestamps (`readable_timestamps`), and ASCII `INR` amounts to prevent tokenizer digit corruption
+  around `₹`. Before any response receives `verified` status, `validate_financial_semantics` checks
+  threshold comparison direction (`exceeded` vs `below`), per-clause credit/debit direction, explicit
+  `IST`/`UTC` timezone labels on clock times, IST calendar dates (`24 Nov 2026, 01:30 IST` vs UTC
+  `23 Nov`), rejection of false completeness from `"no recorded gap"`, rejection of inferred
+  counterparty identity or same-funds movement from timing, and multi-part guidance completeness.
+- **Natural-language routing & historical comparison:** `investigation_tools.py` preserves privacy
+  redaction while expanding `WORDS`, routing multi-part issue + next-step questions to combined
+  `trigger`/`profile`/`relationships`/`gaps`/`policies`, routing broad document + missing-gap
+  questions to `summarise_inventory` + `gaps`, and extending like-for-like historical channel and
+  declared-income comparisons across all five vendor rules (`VND-01`..`VND-05`) via
+  `channel_comparison` and `cash_comparison`.
+- **Groq structured-output normalization:** `Groq.wire_payload` strips `minItems`/`maxItems` from
+  strict JSON Schemas to avoid provider `json_validate_failed` grammar rejections while enforcing all
+  array bounds, citation integrity, and safety rules in Python (`validate`). `history` explicitly
+  discloses that private human rationales are held locally and withheld from model payloads.

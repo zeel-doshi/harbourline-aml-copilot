@@ -1,0 +1,23 @@
+services:
+  harbourline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: harbourline-aml-copilot:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      HARBOURLINE_ENV: local-synthetic
+      DEMO_MODE: "false"
+      HARBOURLINE_AI_MODE: "off"
+    volumes:
+      - harbourline_data:/app/.local
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  harbourline_data:

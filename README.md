@@ -163,5 +163,24 @@ cooldowns, and commercial-equivalent cost estimation remain active. Rate-limit h
 definitive proof of zero billing; actual billed expenditure stays marked as unreported by the provider.
 STR/SAR/FINnet preparation remains outside prototype scope. The Agent Owner dashboard displays
 executive request, token, latency, validation/fallback, estimated cost, and agent-level breakdowns.
-Latest verification passed `97` backend tests, `5` frontend tests, production build, and desktop/mobile
+Latest verification passed `102` backend tests, `5` frontend tests, production build, and desktop/mobile
 Chromium checks. [Runbook](docs/OPERATIONAL_RUNBOOK.md) · [Live evaluation report](evaluation/EVALUATION_REPORT.md)
+
+## Containerization & GitHub Actions CI/CD
+
+A multi-stage `Dockerfile`, `.dockerignore`, `docker-compose.yml`, and `.github/workflows/ci.yml`
+package the compiled React console and FastAPI backend as a non-root container with persistent
+`/app/.local` storage (`harbourline_data` volume for SQLite, conversation history, evidence packs,
+and `.local/signing-secret`) and a `/api/health` check.
+
+```bash
+docker compose build
+docker compose up -d
+```
+
+Note that `access.local_only` strictly enforces loopback peer checks (`127.0.0.1` / `::1`) without
+forwarded headers; on Linux hosts use `--network host` for direct browser access, or invoke `/api/health`
+inside the container. On push to `main` or `refactor/**`, `.github/workflows/ci.yml` runs backend/frontend
+tests, oracle/rebuild checks, `npm audit` and `pip-audit`, container build and persistent-storage smoke
+verification, Trivy `CRITICAL`/`HIGH` image scanning, and publishes the container image to private GHCR
+(`ghcr.io/zeel-doshi/harbourline-aml-copilot`) without deploying to GCP.

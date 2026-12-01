@@ -18,7 +18,7 @@ from pydantic import StringConstraints
 from . import banking, workflow
 from .access import Strict, accessible, session
 from .ai import INPUT_BYTES, OUTPUT_TOKENS, TIMEOUT, WORKFLOW_TIMEOUT, Response, strict_json
-from .conversation_response import LEADS, composition_schema, narrative, valid_composition, valid_grounded_prose, valid_prose
+from .conversation_response import LEADS, _citation_ids, composition_schema, narrative, readable_timestamps, valid_composition, valid_grounded_prose, valid_prose
 from .investigation_tools import ALL, TOOLS, WORDS, Context, broad_document_request, case_overview, cash_comparison_intent, context_topic, explanation_followup, interpret, investigation_intent, item, local_plan, memory_intent, requested_action, run_tool
 from .store import MODEL, USERS, connect, digest, encode, event, now, role_code, rows
 
@@ -346,14 +346,15 @@ ROLE_INSTRUCTIONS = {
     ),
     "critic": (
         "You are Harbourline Evidence Critic. Audit the selected references and proposed prose or composition against authorised_evidence and required_references. "
-        "Flag only evidenced defects: omitted material facts or limitations, contradicted values, ungrounded numbers, or prohibited disposition/suspicion claims. "
-        "Disclosing a limitation or unverified link is required, not a defect. Return pass with [] when accurate, complete, and grounded."
+        "Flag only evidenced defects: omitted material facts or limitations, contradicted values, ungrounded numbers, semantic reversals, or prohibited disposition/suspicion claims. "
+        "Disclosing a limitation or unverified link is required, not a defect. Saved private human rationales are intentionally withheld from model context by privacy policy; "
+        "do not flag an answer for omitting withheld rationale text. Return pass with [] when accurate, complete, and grounded."
     ),
     "l1": (
         "You are Harbourline L1 Investigation Copilot for AML triage analysts. Answer the employee's specific question directly and conversationally, "
         "connecting financial profile, rule trigger metrics, ledger activity, verified PDFs, related-account status, gaps, and SOPs. "
         "Explain financial figures and discrepancies clearly, give case-specific next verification steps rather than generic checklists, "
-        "distinguish established facts from limitations, and never score risk, judge suspicion, mention STRs/FINnet, or advise closure/escalation."
+        "distinguish established facts from limitations, and never score risk, judge suspicion, use words like 'illicit', 'fraudulent', 'laundering', 'structuring', or 'suspicious', mention STRs/FINnet, or advise closure/escalation."
     ),
     "l2": (
         "You are Harbourline L2 Investigation Copilot for escalation investigators. Synthesise L1's handover rationale and snapshot with deeper ledger comparisons, "
@@ -421,9 +422,11 @@ def payload(stage, turn, allowed, evidence=None, selected=None, composition=None
                 data["registered"] = {name: TOOLS[name].description for name in allowed}
             instruction = (
                 "Include every ID from required_references AND every ID cited in prose inside references (once each). Write a natural, direct, conversational answer in prose using ONLY authorised_evidence. "
-                "Summarise documents and combine multiple sources instead of copying raw dumps; avoid repeating prior_turns verbatim. "
-                "Cite evidence inline at the end of EVERY paragraph or '-' bullet as [E01] or [E01, E02] (never write an uncited closing summary line like 'In short,...', bare headings, numbered 1./2. lists, internal DOC/SRC codes, or Markdown **/#). "
-                "Use only numbers, amounts, dates, counts, and ratios present in the cited evidence items; never invent or estimate figures. "
+                "Answer every part of the employee's request, connect multiple authorised sources, and summarise documents instead of copying raw dumps; avoid repeating prior_turns verbatim. "
+                "CRITICAL: Every single paragraph or '-' bullet MUST end with inline citations like [E01] or [E01, E02] directly on that paragraph (do NOT put citations on a separate line at the bottom, and NEVER write an uncited closing paragraph or internal DOC/SRC/SYN/ALT codes). Responses missing [E##] markers on any paragraph will be rejected. "
+                "Preserve exact IST or UTC timezone labels on every clock time, keep threshold comparisons (exceeded vs below) and credit/debit directions exact, "
+                "never treat 'no recorded gap' as proof of completeness, and never infer counterparty identity or same-funds movement from timing. "
+                "Copy numbers, amounts (using 'INR ...'), dates, counts, and ratios verbatim from the cited evidence items; never invent, round, or estimate figures. "
                 "Explicitly cite and explain every evidence gap, conflict, staleness, or limitation."
             ) if compact else (
                 "Select grounded references, including every evidence item marked material. Return each ID once. "
@@ -581,7 +584,7 @@ def validate_tools(calls, allowed, *, reuse=False):
     return unique
 
 
-def validate(stage, obj, allowed, evidence, *, compact=False, reuse_tools=False):
+def validate(stage, obj, allowed, evidence, *, compact=False, reuse_tools=False, intent=None):
     if type(obj) is not dict:
         raise ValueError("Invalid response shape")
     if stage == "plan":
@@ -600,10 +603,17 @@ def validate(stage, obj, allowed, evidence, *, compact=False, reuse_tools=False)
         raise ValueError("Invalid critic verdict")
     if stage == "answer":
         if compact:
-            if (obj["lead"] not in LEADS or not values
-                    or not (valid_prose(obj["prose"], values) or valid_grounded_prose(obj["prose"], values, evidence))):
+            prose = obj["prose"]
+            if type(prose) is not str:
                 raise ValueError("Invalid evidence composition")
-            return {"references":values,"next_tools":[],"composition":{"lead":obj["lead"],"focus":values[:4],"checks":[],"prose":obj["prose"]}}
+            prose_cites = _citation_ids(prose)
+            if any(eid not in permitted for eid in prose_cites):
+                raise ValueError("Unregistered evidence reference")
+            merged = list(dict.fromkeys([*values, *prose_cites]))[:25]
+            if (obj["lead"] not in LEADS or not values
+                    or not (valid_prose(prose, values) or valid_grounded_prose(prose, merged, evidence, intent=intent))):
+                raise ValueError("Invalid evidence composition")
+            return {"references":merged,"next_tools":[],"composition":{"lead":obj["lead"],"focus":merged[:4],"checks":[],"prose":prose}}
         obj["next_tools"] = validate_tools(obj["next_tools"],allowed,reuse=reuse_tools)
         if not valid_composition(obj["composition"],values):
             raise ValueError("Invalid evidence composition")
@@ -630,7 +640,7 @@ def stage_rates(state, stage, fallback):
 
 
 async def call_model(request, turn, stage, allowed, evidence=None, selected=None, *, composition=None, provider=None, fallback_of=None,
-                     compact=False, completed=()):
+                     compact=False, completed=(), intent=None):
     state = request.app.state
     provider = provider or state.assistant_stages.get(stage, state.assistant_provider)
     if provider is None:
@@ -677,7 +687,7 @@ async def call_model(request, turn, stage, allowed, evidence=None, selected=None
             if not response.text or len(response.text.encode())>INPUT_BYTES:
                 raise ValueError("Invalid response length")
             value = validate(stage, strict_json(response.text), allowed, evidence, compact=compact,
-                             reuse_tools=getattr(provider,"provider_name",None) == "Groq")
+                             reuse_tools=getattr(provider,"provider_name",None) == "Groq", intent=intent)
             response.status = "critic_flag" if stage == "critic" and value["verdict"] == "flag" else "accepted"
     except (TimeoutError, httpx.TimeoutException):
         response.status = "timeout"
@@ -710,7 +720,7 @@ async def call_model(request, turn, stage, allowed, evidence=None, selected=None
             and state.assistant_secondary is not provider
             and not turn.fallback_used and not fallback_of):
         return await call_model(request, turn, stage, allowed, evidence, selected,
-                                composition=composition,provider=state.assistant_secondary, fallback_of=ref,compact=compact,completed=completed)
+                                composition=composition,provider=state.assistant_secondary, fallback_of=ref,compact=compact,completed=completed,intent=intent)
     return response.status, value
 
 
@@ -761,9 +771,10 @@ MATERIAL = {"gaps","trigger","transactions","history","documents","policies","re
 
 def safe_projection(items):
     rows = list(items[:20])
-    budget = 7200
-    per_item = max(240, min(480, budget // max(1, len(rows))))
-    return [{"id":row["id"], "tool":row["tool"], "text":row["safe"][:per_item], "material":row["tool"] in MATERIAL}
+    budget = 8400
+    per_item = max(320, min(600, budget // max(1, len(rows))))
+    return [{"id": row["id"], "tool": row["tool"], "label": row["label"],
+             "text": readable_timestamps(row["safe"])[:per_item], "material": row["tool"] in MATERIAL}
             for row in rows]
 
 
@@ -775,7 +786,7 @@ def save_answer(request, turn, *, status, reason, evidence=(), trace=(), draft=N
     answer = {"thread": turn.thread, "task": turn.task, "question": turn.question["display"],
               "execution_mode":request.app.state.mode, "snapshot":turn.pack["snapshot"] if turn.pack else None,
               "narrative":narrative(results,composition if status=="verified" else None,
-                                    intent=("issue" if "issue" in turn.question["terms"] else investigation_intent(turn.question)) if turn.alert else None),
+                                    intent=(investigation_intent(turn.question) or ("issue" if "issue" in turn.question["terms"] else None)) if turn.alert else None),
               "status": status, "reason": reason, "items": results, "trace": trace,
               "tools": [entry["tool"] for entry in trace], "draft": draft,
               "action": action, "pack": turn.pack["id"] if turn.pack else None, "at": now()}
@@ -892,7 +903,7 @@ async def complete_turn(request, turn):
         for index, part in enumerate(items, 1):
             part["id"] = f"E{index:02}"
         return save_answer(request, turn, status="local", reason=None, evidence=items, trace=trace, action=None)
-    if turn.question.get("greeting") and not turn.question["terms"]:
+    if turn.question.get("greeting"):
         if turn.question["greeting"] == "thanks":
             greeting_msg = "You're welcome — ask whenever you want to inspect evidence, documents, transactions, or next verification steps."
         else:
@@ -918,8 +929,7 @@ async def complete_turn(request, turn):
     action = requested_action(turn.role, turn.question)
     intent = investigation_intent(turn.question) if turn.alert else None
     terms = set(effective_question(turn)["terms"])
-    analysis = (groq and "transactions" in allowed and terms & {"cash","deposit","deposits","historical","history"}
-                and cash_comparison_intent(effective_question(turn)))
+    analysis = (groq and "transactions" in allowed and cash_comparison_intent(effective_question(turn)))
     sequenced = {"first","then"} <= terms
     known_relationships = groq and not sequenced and "relationships" in allowed and (
         bool(terms & {"related","linked","connected","relationships"}) and bool(terms & {"transfer","transfers","movements"})
@@ -943,15 +953,14 @@ async def complete_turn(request, turn):
             local = ["history", "gaps", "policies"]
     conversational = bool(terms & {
         "why", "explain", "summarise", "summarize", "compare", "consistent", "what", "how",
+        "check", "grab", "missing", "unusual", "show", "tell",
     })
-    prepared = groq and not action and not sequenced and bool(local) and (
-        bool(intent or analysis or known_relationships or local==["relationships"] or broad_document_request(turn.question)
-             or explanation_followup(turn.question,turn.previous) or case_overview(turn.question))
-        or bool(context_topic(turn.question,turn.previous))
+    prepared = groq and not action and not sequenced and bool(local) and not direct_document and (
+        bool(intent or analysis or known_relationships or local == ["relationships"] or broad_document_request(turn.question)
+             or explanation_followup(turn.question, turn.previous) or case_overview(turn.question) or "draft" in local)
+        or bool(context_topic(turn.question, turn.previous))
         or (conversational and simple)
-        or (turn.role == "l1" and len(local) <= 2 and local != ["policies"] and bool(terms & {
-            "why", "explain", "summarise", "summarize", "compare", "consistent",
-        }))
+        or (turn.role == "l1" and len(local) <= 2 and local != ["policies"] and conversational)
         or (turn.role in {"l2", "qa", "cco", "owner"} and local != ["policies"] and "prepare" not in local))
     intent_route = intent and not (groq and sequenced)
     if intent_route or prepared:
@@ -988,10 +997,10 @@ async def complete_turn(request, turn):
         return save_answer(request, turn, status="local", reason=None, evidence=items, trace=trace, draft=draft, action=action)
     if state == "accepted" and items:
         projection = safe_projection(items)
-        read_tools = [] if intent_route or prepared else [name for name in allowed if name!="prepare" and
-                                        (name not in plan or name in {"transactions","documents"})]
+        read_tools = [] if (intent_route or prepared) else [
+            name for name in allowed if name!="prepare" and (name not in plan or name in {"transactions","documents"})]
         step,result = await call_model(request,turn,"answer",read_tools,projection,compact=groq and not read_tools,
-                                       completed=trace if groq else ())
+                                       completed=trace if groq else (), intent=intent)
         if step=="accepted":
             selected = result["references"]
             composition = result["composition"]
@@ -1015,7 +1024,7 @@ async def complete_turn(request, turn):
                     # final synthesis and separate Critic would exceed the cap.
                     step = "second_round_synthesis_limit"
                 else:
-                    step, final = await call_model(request,turn,"answer",[],projection,compact=True,completed=trace)
+                    step, final = await call_model(request,turn,"answer",[],projection,compact=True,completed=trace,intent=intent)
                     if step=="accepted":
                         selected, composition = final["references"], final["composition"]
             mandatory = {part["id"] for part in items if part["tool"] in MATERIAL}
