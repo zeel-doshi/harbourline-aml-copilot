@@ -938,7 +938,8 @@ async def complete_turn(request, turn):
         bool(terms & {"related","linked","connected","relationships"}) and bool(terms & {"transfer","transfers","movements"})
         and not terms & {"kyc","documents","statement","income","profile","policy","policies","draft","notes"})
     if analysis and not sequenced:
-        local = ["transactions"]
+        trigger_explanation = "trigger" in allowed and "why" in terms and bool(terms & {"trigger","triggered","generated"})
+        local = ["trigger","transactions","gaps"] if trigger_explanation else ["transactions"]
     if known_relationships:
         local = ["relationships","movements"]
     # Explicit actions and straightforward read-only requests can use the local planner without paying for inference.

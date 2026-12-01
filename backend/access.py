@@ -1,4 +1,7 @@
 from datetime import datetime, timedelta, timezone
+from base64 import b64decode
+from binascii import Error as Base64Error
+from hashlib import sha256
 import hmac
 import ipaddress
 import secrets
@@ -52,7 +55,38 @@ def local_only(request):
         raise HTTPException(403, "Loopback requests only.") from None
 
 
+def request_boundary(request):
+    state = request.app.state
+    host = state.cloud_demo_host
+    if not host or request.headers.get("host") != host:
+        local_only(request)
+        return
+    if (not ipaddress.ip_address(request.client.host).is_loopback or len(request.headers.getlist("host")) != 1
+            or request.headers.get("origin") not in (None,f"https://{host}")
+            or request.headers.get("sec-fetch-site") == "cross-site"):
+        raise HTTPException(403,"Request is outside the HTTPS demonstration boundary.")
+    auth = request.headers.get("authorization","")
+    if len(auth)<=512 and auth.lower().startswith("basic ") and len(request.headers.getlist("authorization"))==1:
+        try:
+            username, _, password = b64decode(auth[6:],validate=True).partition(b":")
+            authorised = hmac.compare_digest(sha256(password).hexdigest(),state.cloud_demo_hash)
+            if username==b"examiner" and authorised:
+                request.state.cloud_demo = True
+                return
+        except (ValueError, Base64Error):
+            pass
+    raise HTTPException(401,"Assessment access password required.",
+                        headers={"WWW-Authenticate":'Basic realm="Harbourline capstone", charset="UTF-8"',
+                                 "Cache-Control":"no-store"})
+
+
+def demo_allowed(request):
+    return request.app.state.demo_enabled or getattr(request.state,"cloud_demo",False)
+
+
 def cookie_name(request):
+    if getattr(request.state,"cloud_demo",False):
+        return "__Host-harbourline_demo"
     return COOKIE + "_live" if request.url.port == 8002 else COOKIE
 
 
@@ -76,7 +110,7 @@ def session(request, db, *roles, mutate=False):
                         (sid, int(time()))).fetchone()
     if not record or record["actor"] not in USERS:
         raise HTTPException(401, "This demo session has expired or was revoked.")
-    if record["method"] == "legacy" or (record["method"] == "quick_demo" and not request.app.state.demo_enabled):
+    if record["method"] == "legacy" or (record["method"] == "quick_demo" and not demo_allowed(request)):
         raise HTTPException(401, "Sign in to open a new session.")
     actor = record["actor"]
     if roles and role_code(actor) not in roles:
@@ -119,7 +153,8 @@ def establish_session(request, response, actor, method):
         db.execute("INSERT INTO sessions(id,actor,csrf,expires,method) VALUES (?,?,?,?,?)",
                    (digest(token), actor, csrf, int(time()) + SESSION_SECONDS, method))
         event(db, "signed_in", actor, detail=method)
-    response.set_cookie(cookie_name(request), token, max_age=SESSION_SECONDS, httponly=True, samesite="strict", path="/")
+    response.set_cookie(cookie_name(request),token,max_age=SESSION_SECONDS,httponly=True,samesite="strict",path="/",
+                        secure=getattr(request.state,"cloud_demo",False))
     return identity(request, actor, csrf)
 
 
@@ -136,12 +171,12 @@ def password_login(body: PasswordLogin, request: Request, response: Response):
 
 @router.get("/auth/config")
 def login_config(request: Request):
-    return {"demo_enabled": request.app.state.demo_enabled}
+    return {"demo_enabled":demo_allowed(request)}
 
 
 @router.post("/auth/demo")
 def demo_login(body: DemoLogin, request: Request, response: Response):
-    if not request.app.state.demo_enabled:
+    if not demo_allowed(request):
         raise HTTPException(403, "Quick Demo Login is disabled.")
     guard_login(request)
     return establish_session(request, response, body.identity, "quick_demo")
@@ -160,5 +195,6 @@ def logout(request: Request, response: Response):
         record = session(request, db, mutate=True)
         db.execute("UPDATE sessions SET revoked=1 WHERE id=?", (record["id"],))
         event(db, "signed_out", record["actor"])
-    response.delete_cookie(cookie_name(request), httponly=True, samesite="strict")
+    response.delete_cookie(cookie_name(request),httponly=True,samesite="strict",
+                           secure=getattr(request.state,"cloud_demo",False))
     return {"signed_out": True}

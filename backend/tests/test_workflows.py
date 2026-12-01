@@ -1,5 +1,7 @@
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from base64 import b64encode
+from hashlib import sha256
 import json
 from threading import Event
 
@@ -15,6 +17,38 @@ from backend.templates import ANALYST_TASKS, CRITIC_TASKS
 
 ORIGIN = "http://127.0.0.1:8000"
 REASON = "Reviewed the cited extracts and recorded a synthetic disposition."
+
+
+def test_hosted_demo_requires_backend_access_before_all_fixture_roles(tmp_path,monkeypatch):
+    hostname = "assessment.example.test"
+    access = b"fixture-only access bytes"
+    monkeypatch.setattr("backend.app.dotenv_values",lambda _: {})
+    monkeypatch.setenv("DEMO_MODE","false")
+    monkeypatch.setenv("HARBOURLINE_ENV","local-synthetic")
+    monkeypatch.setenv("HARBOURLINE_AI_MODE","off")
+    monkeypatch.setenv("HARBOURLINE_CLOUD_DEMO_HOST",hostname)
+    monkeypatch.setenv("HARBOURLINE_CLOUD_DEMO_SHA256",sha256(access).hexdigest())
+    app = create_app(tmp_path/"assessment.sqlite3",secret=b"fixture")
+    auth = {"Authorization":"Basic "+b64encode(b"examiner:"+access).decode()}
+    with TestClient(app,base_url=f"https://{hostname}",client=("127.0.0.1",55000)) as api:
+        notice = api.get("/login")
+        assert notice.status_code==401 and notice.headers["www-authenticate"].startswith("Basic ")
+        assert api.post("/api/auth/demo",json={"identity":"owner"}).status_code==401
+        assert api.get("/api/auth/config",headers=auth).json()=={"demo_enabled":True}
+        assert api.post("/api/auth/demo",headers=auth|{"Origin":"https://foreign.example.test"},
+                        json={"identity":"owner"}).status_code==403
+        for actor in USERS:
+            login_result = api.post("/api/auth/demo",headers=auth,json={"identity":actor})
+            assert login_result.status_code==200
+            assert login_result.json()["id"]==actor
+            assert "__Host-harbourline_demo=" in login_result.headers["set-cookie"]
+            assert "Secure" in login_result.headers["set-cookie"]
+            assert api.get("/api/me").status_code==401
+            assert api.get("/api/me",headers=auth).json()["id"]==actor
+            logout = api.post("/api/auth/logout",headers=auth|{"x-csrf-token":login_result.json()["csrf"]})
+            assert logout.status_code==200
+            assert api.get("/api/me",headers=auth).status_code==401
+        assert api.get("http://127.0.0.1:8000/api/auth/config").json()=={"demo_enabled":False}
 
 
 class FakeGemini:

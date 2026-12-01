@@ -1,0 +1,8 @@
+# Public TLS endpoint. Application authentication is enforced before any asset or API response.
+harbourline.34-180-62-207.sslip.io {
+	tls {
+		issuer acme
+	}
+	header Strict-Transport-Security "max-age=86400"
+	reverse_proxy 127.0.0.1:8000
+}

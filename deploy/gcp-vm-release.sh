@@ -35,6 +35,12 @@ if [[ -n "$project" ]] && primary=$(gcloud secrets versions access latest --secr
   fi
   ai_mode=live
 fi
+if [[ -f /etc/harbourline/cloud-demo.conf ]]; then
+  test "$(stat -c '%u:%a' /etc/harbourline/cloud-demo.conf)" = "0:600"
+  { read -r demo_host; read -r demo_digest; } < /etc/harbourline/cloud-demo.conf
+  [[ "$demo_host" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ && "$demo_digest" =~ ^[a-f0-9]{64}$ ]]
+  printf 'HARBOURLINE_CLOUD_DEMO_HOST=%s\nHARBOURLINE_CLOUD_DEMO_SHA256=%s\n' "$demo_host" "$demo_digest" >> "$ENV_FILE"
+fi
 
 verify() {
   local n

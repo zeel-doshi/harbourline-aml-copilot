@@ -1,6 +1,7 @@
 import argparse
 from contextlib import asynccontextmanager
 from decimal import Decimal, InvalidOperation
+import hashlib
 import os
 import re
 import secrets
@@ -61,6 +62,14 @@ def create_app(db_path=None, *, provider=None, secret=None, budget=None):
         raise ValueError("HARBOURLINE_AI_MODE must be off, mock or live.")
     environment = setting("HARBOURLINE_ENV")
     app.state.demo_enabled = setting("DEMO_MODE").lower() == "true" and environment == "local-synthetic"
+    app.state.cloud_demo_host = setting("HARBOURLINE_CLOUD_DEMO_HOST").strip()
+    app.state.cloud_demo_hash = setting("HARBOURLINE_CLOUD_DEMO_SHA256").strip()
+    if (app.state.cloud_demo_host or app.state.cloud_demo_hash) and (
+            environment!="local-synthetic" or app.state.demo_enabled
+            or not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+",app.state.cloud_demo_host)
+            or not re.fullmatch(r"[a-f0-9]{64}",app.state.cloud_demo_hash)
+            or app.state.cloud_demo_hash==hashlib.sha256(b"").hexdigest()):
+        raise ValueError("Configure a valid HTTPS hostname and access digest for the synthetic cloud demo.")
     app.state.mode = "test" if provider is not None else mode
     app.state.provider = provider if provider is not None else (
         MockProvider() if mode == "mock" else
@@ -161,14 +170,17 @@ def create_app(db_path=None, *, provider=None, secret=None, budget=None):
     @app.middleware("http")
     async def boundary(request: Request, call_next):
         try:
-            access.local_only(request)
+            access.request_boundary(request)
             if request.method in ("POST", "PUT", "PATCH") and request.url.path.startswith("/api/"):
                 if int(request.headers.get("content-length", "0")) > 8192 or request.headers.get("transfer-encoding"):
                     raise HTTPException(413, "Request exceeds the local input limit.")
             response = await call_next(request)
         except (HTTPException, ValueError) as exc:
             response = JSONResponse({"detail": exc.detail if isinstance(exc, HTTPException) else "Invalid request."},
-                                    status_code=exc.status_code if isinstance(exc, HTTPException) else 400)
+                                    status_code=exc.status_code if isinstance(exc, HTTPException) else 400,
+                                    headers=exc.headers if isinstance(exc,HTTPException) else None)
+        if getattr(request.state,"cloud_demo",False):
+            response.headers["Cache-Control"] = "no-store"
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
             if response.status_code in (403, 404, 413, 422):
