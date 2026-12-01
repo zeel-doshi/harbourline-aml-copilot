@@ -119,3 +119,11 @@ The previous application's evaluation and ledger remain [historical records](../
 ## 1 December 2026 · Release controls
 
 Keep daily reservations even when provider headers resemble the free tier. Permit one secondary Groq credential attempt after explicit invalid-key rejection. Stop on rate-limit and structured-output failures. Publish the exact scanned Linux/amd64 image. Make cloud promotion a separate main-only manual workflow, subject to scoped target approval and billing visibility.
+
+## 1 December 2026 · Initial authenticated assessment publication
+
+Reuse the deployed Mumbai VM and retained disk. Add TLS and a shared, backend-verified assessment boundary before serving Quick Demo Login. Retain normal IAP login, separate employee sessions, team entitlements and the live call and cost caps. Keep historical model fallbacks and the incorrect ALT-001 rule attribution in the evaluation evidence. Cloud deployment does not alter the bank's future approval gates.
+
+## 1 December 2026 · Public synthetic assessment
+
+The assessment owner authorised public Quick Demo Login for the synthetic fixture on the existing HTTPS hostname. Keep it explicitly opt-in and keep employee sessions, team entitlements, the retained data disk and global Groq caps. Block governance writes on the public route and retain IAP for administration. Close public ingress after the assessment. [Deployment and opt-out](DEPLOYMENT.md)

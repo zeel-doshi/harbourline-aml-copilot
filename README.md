@@ -185,3 +185,7 @@ enabled and port 8000 free. On push to `main` or `refactor/**`, `.github/workflo
 tests, oracle/rebuild checks, `npm audit` and `pip-audit`, container build and persistent-storage smoke
 verification, Trivy `CRITICAL`/`HIGH` image scanning, and publishes the container image to private GHCR
 (`ghcr.io/zeel-doshi/harbourline-aml-copilot`) without deploying to GCP.
+
+## Hosted examiner assessment
+
+[Open Harbourline HTTPS](https://harbourline.34-180-62-207.sslip.io/login). Choose any of the nine Quick Demo categories or sign in with a synthetic employee account. The assessment login page opens directly over HTTPS. Sign out before selecting another identity. [Verified release, costs and security](docs/DEPLOYMENT.md) · [V0.11 capstone](Harbourline_Capstone_v11.html)

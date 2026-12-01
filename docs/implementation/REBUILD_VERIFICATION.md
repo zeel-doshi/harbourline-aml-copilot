@@ -66,3 +66,7 @@ configuration and evaluation rows, as well as all corpus-v1 PDFs and page metada
 ledger and actual PDF extracts reconcile. The two-round execution and provider fallback are
 verified with controlled local providers. The original evaluation is retained separately.
 [Evaluation report](../../evaluation/EVALUATION_REPORT.md)
+
+## Public synthetic assessment
+
+The public release passed 104 backend tests, five frontend tests, the frontend build and offline oracle checks. The corrected image was deployed to the existing Mumbai VM. A hosted runner verified HTTPS and session denial before sign-in. Chromium verified the nine Quick Demo categories, 11 fixture identities, normal login, sign-out, case and PDF isolation and public governance write denial. The retained database preserved 30 alerts, 222 PDFs and six earlier cloud turns. The rollout made no provider calls. [Cloud verification](../DEPLOYMENT.md)

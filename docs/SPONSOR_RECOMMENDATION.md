@@ -24,3 +24,7 @@ Assign pilot owners across Compliance, Partner Operations, L2/QA and AI Operatio
 ## Release decision
 
 Proceed with the synthetic rehearsal and private delivery pipeline. A cloud demonstration requires an approved lab target, spending limit and authenticated access. Compliance, Model Risk, L1 Operations, QA, InfoSec and the DPO retain their pilot decisions. The case's capacity and cost scenarios remain assumptions to validate in a timed human pilot.
+
+## Hosted assessment update
+
+Use the public HTTPS assessment URL for the synthetic demonstration. The external checks verified direct login, role sessions and record entitlements. Conversation and evidence records were preserved across container replacement. Public access is explicitly scoped to the synthetic assessment. Prior cloud responses include validation failures and one incorrect rule interpretation marked verified. Keep AML and Model Risk review, measured handling-time trials and production data and AI gateway controls as independent pilot gates. [Cloud acceptance](DEPLOYMENT.md)

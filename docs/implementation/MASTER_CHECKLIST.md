@@ -46,4 +46,4 @@
 - [x] Reproduce offline oracle and frontend production build.
 - [x] Preserve reservations, organisation-level Groq cooldown and bounded credential failover.
 - [x] Recover and update the existing V0.11 artifact.
-- [ ] Provision the approved cloud target and run cloud acceptance after cost and access checks.
+- [x] Deploy to the approved existing cloud target, verify public HTTPS and all 11 identities, and preserve the retained data. Document the post-assessment opt-out. [Cloud verification](../DEPLOYMENT.md)

@@ -87,3 +87,71 @@ Verify `PRAGMA integrity_check` and restore into a new isolated path before repl
 Rotate provider keys through the authorised secure runtime store and restart. Never print either key.
 Only explicit invalid-key rejection permits one Groq credential failover, and provider cooldown and
 reservations apply across both aliases. Preserve prior ledgers for review. [Deployment and rollback](DEPLOYMENT.md)
+
+## Hosted assessment operations
+
+[Public assessment login](https://harbourline.34-180-62-207.sslip.io/login) is the examiner entry point. Share the URL directly. Choose a synthetic identity in Quick Demo Login and use Sign out to try another. Direct IAP continues to offer normal employee login. Do not change the ephemeral address or stop the VM during the 2–3 December assessment.
+
+Set the target once in the administrator's shell.
+
+```bash
+PROJECT=slabspro-slabsuser20
+ZONE=asia-south1-a
+VM=harbourline-aml-copilot
+IMAGE=asia-south1-docker.pkg.dev/slabspro-slabsuser20/harbourline-registry/harbourline-aml-copilot@sha256:9f694d81c660b440ef30a963fbfb4071bd5ca22860c47f16f6b9aee334f796a5
+REVISION=09089e0208b8b82cbf9566c3f17b71c7347d157a
+```
+
+Open the IAP tunnel in a separate terminal with the same target variables.
+
+```bash
+gcloud compute ssh "$VM" --project="$PROJECT" --zone="$ZONE" --tunnel-through-iap \
+  -- -N -o ExitOnForwardFailure=yes -L '[::1]:8001:127.0.0.1:8000'
+```
+
+Keep that process open, then use [the IAP login](http://[::1]:8001/login) or run these checks in another authenticated shell.
+
+```bash
+curl -fsS 'http://[::1]:8001/api/health'
+gcloud compute ssh "$VM" --project="$PROJECT" --zone="$ZONE" --tunnel-through-iap \
+  --command='sudo docker ps --filter name=harbourline-aml-copilot; findmnt /srv/harbourline'
+gcloud compute ssh "$VM" --project="$PROJECT" --zone="$ZONE" --tunnel-through-iap \
+  --command='sudo docker logs --tail=80 harbourline-aml-copilot'
+gcloud compute ssh "$VM" --project="$PROJECT" --zone="$ZONE" --tunnel-through-iap \
+  --command='sudo docker restart harbourline-aml-copilot'
+```
+
+Verify health, the intended image digest and a protected PDF after any restart. Use the SQLite online backup API and an approved secure destination. Retain the mounted data disk and signing key. Exercise restore on a separate copy. These commands start or stop only the assessment VM. Run stop only after the organiser confirms the assessment is finished.
+
+```bash
+gcloud compute instances start "$VM" --project="$PROJECT" --zone="$ZONE"
+gcloud compute instances stop "$VM" --project="$PROJECT" --zone="$ZONE"
+```
+
+After a VM start, confirm the external IPv4 and hostname still correspond. If the address changed, update the Caddy hostname and the root-owned `/etc/harbourline/public-demo.conf`, obtain a trusted certificate and recheck direct HTTPS login and the anonymous API 401 before sharing the link again. IAP is available while this is verified. Disks, stored images and applicable secret versions still accrue charges when the VM is stopped.
+
+For Groq key rotation, use the appropriate existing secret name, a secure input channel and the existing release helper. Replace the relevant secret version, then redeploy the same verified digest to load it. Never put plaintext in the command line or enable shell tracing.
+
+```bash
+read -rs NEW_KEY
+printf '%s' "$NEW_KEY" | gcloud secrets versions add harbourline-groq-primary --project="$PROJECT" --data-file=-
+unset NEW_KEY
+
+gcloud compute ssh "$VM" --project="$PROJECT" --zone="$ZONE" --tunnel-through-iap \
+  --command="sudo /usr/local/sbin/harbourline-release '$IMAGE' '$REVISION'"
+```
+
+For rollback, use the same command with the previously verified digest and matching Git revision recorded in [Deployment](DEPLOYMENT.md). Close public ingress before a rollback. Verify normal login over IAP before sharing any replacement URL.
+
+### Disable public demo access after the assessment
+
+Disable the dedicated web firewall rule for immediate closure while preserving IAP and the retained data disk. Then remove the hostname opt-in and restart using the same verified image. Renaming the file preserves the hostname for an explicitly approved future assessment.
+
+```bash
+gcloud compute firewall-rules update harbourline-allow-assessment-https --disabled --project="$PROJECT"
+gcloud compute ssh "$VM" --project="$PROJECT" --zone="$ZONE" --tunnel-through-iap \
+  --command="sudo mv /etc/harbourline/public-demo.conf /etc/harbourline/public-demo.conf.disabled && sudo /usr/local/sbin/harbourline-release '$IMAGE' '$REVISION'"
+curl -fsS 'http://[::1]:8001/api/auth/config'
+```
+
+Confirm `demo_enabled` is false over IAP and test from an external connection that the public URL is unreachable. Leave the firewall disabled if you later restart the VM for maintenance. Stop the VM separately when the organiser has finished the assessment.

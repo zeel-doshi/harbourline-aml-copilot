@@ -322,3 +322,7 @@ matching `assistant_calls` without double-counting reasoning tokens, cached subs
 ## Release boundary
 
 The current runtime synthesises grounded prose, checks thresholds, dates and directions, and preserves a separate selective Critic. Fixed financial calculations and document scopes stay in code. Secondary Groq credentials serve one explicit invalid-key rejection and share local limits and provider cooldown. The synthetic cloud target is a single loopback-only container on a dedicated Mumbai Compute Engine VM with Persistent Disk. [Deployment status](DEPLOYMENT.md)
+
+## Hosted assessment verification
+
+GitHub Actions publishes the tested private image in GHCR, then protected manual promotion uses Workload Identity Federation to copy the same digest to Artifact Registry and deploy over IAP. On the single Mumbai VM, Caddy terminates HTTPS and sends requests to loopback. The public synthetic hostname is explicitly enabled on the VM. Caddy serves the login page directly over HTTPS. Employee APIs require a session and enforce the existing role and record scopes. The backend blocks governance writes on the public route and keeps administrative ingress on IAP. The non-root container reads its two Groq credentials from runtime Secret Manager configuration, and the retained disk contains SQLite, FTS5, PDF evidence, conversations and audit state. [Deployment and limits](DEPLOYMENT.md)
