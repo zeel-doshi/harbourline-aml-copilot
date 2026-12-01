@@ -4,8 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
     image: harbourline-aml-copilot:local
-    ports:
-      - "127.0.0.1:8000:8000"
+    network_mode: host
     environment:
       HARBOURLINE_ENV: local-synthetic
       DEMO_MODE: "false"

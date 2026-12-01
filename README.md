@@ -179,9 +179,9 @@ docker compose build
 docker compose up -d
 ```
 
-Note that `access.local_only` strictly enforces loopback peer checks (`127.0.0.1` / `::1`) without
-forwarded headers; on Linux hosts use `--network host` for direct browser access, or invoke `/api/health`
-inside the container. On push to `main` or `refactor/**`, `.github/workflows/ci.yml` runs backend/frontend
+Compose uses host networking so the container retains the application's loopback-only checks and can
+be accessed at [port 8000](http://127.0.0.1:8000/login). Use a supported Docker host with host networking
+enabled and port 8000 free. On push to `main` or `refactor/**`, `.github/workflows/ci.yml` runs backend/frontend
 tests, oracle/rebuild checks, `npm audit` and `pip-audit`, container build and persistent-storage smoke
 verification, Trivy `CRITICAL`/`HIGH` image scanning, and publishes the container image to private GHCR
 (`ghcr.io/zeel-doshi/harbourline-aml-copilot`) without deploying to GCP.
