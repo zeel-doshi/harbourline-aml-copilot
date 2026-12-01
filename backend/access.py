@@ -1,7 +1,4 @@
 from datetime import datetime, timedelta, timezone
-from base64 import b64decode
-from binascii import Error as Base64Error
-from hashlib import sha256
 import hmac
 import ipaddress
 import secrets
@@ -57,27 +54,20 @@ def local_only(request):
 
 def request_boundary(request):
     state = request.app.state
-    host = state.cloud_demo_host
+    host = state.public_demo_host
     if not host or request.headers.get("host") != host:
         local_only(request)
         return
-    if (not ipaddress.ip_address(request.client.host).is_loopback or len(request.headers.getlist("host")) != 1
-            or request.headers.get("origin") not in (None,f"https://{host}")
-            or request.headers.get("sec-fetch-site") == "cross-site"):
+    path = request.url.path
+    api = path.startswith("/api/")
+    if (not request.client or not ipaddress.ip_address(request.client.host).is_loopback
+            or len(request.headers.getlist("host")) != 1
+            or (api and (request.headers.get("origin") not in (None, f"https://{host}")
+                         or request.headers.get("sec-fetch-site") == "cross-site"))):
         raise HTTPException(403,"Request is outside the HTTPS demonstration boundary.")
-    auth = request.headers.get("authorization","")
-    if len(auth)<=512 and auth.lower().startswith("basic ") and len(request.headers.getlist("authorization"))==1:
-        try:
-            username, _, password = b64decode(auth[6:],validate=True).partition(b":")
-            authorised = hmac.compare_digest(sha256(password).hexdigest(),state.cloud_demo_hash)
-            if username==b"examiner" and authorised:
-                request.state.cloud_demo = True
-                return
-        except (ValueError, Base64Error):
-            pass
-    raise HTTPException(401,"Assessment access password required.",
-                        headers={"WWW-Authenticate":'Basic realm="Harbourline capstone", charset="UTF-8"',
-                                 "Cache-Control":"no-store"})
+    request.state.cloud_demo = True
+    if request.method not in ("GET", "HEAD", "OPTIONS") and path.startswith("/api/ops/"):
+        raise HTTPException(403, "Governance changes are disabled in the public demonstration.")
 
 
 def demo_allowed(request):

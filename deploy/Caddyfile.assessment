@@ -1,4 +1,4 @@
-# Public TLS endpoint. Application authentication is enforced before any asset or API response.
+# Public TLS endpoint. Employee workspace APIs require an application session.
 harbourline.34-180-62-207.sslip.io {
 	tls {
 		issuer acme

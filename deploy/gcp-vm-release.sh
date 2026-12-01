@@ -35,11 +35,12 @@ if [[ -n "$project" ]] && primary=$(gcloud secrets versions access latest --secr
   fi
   ai_mode=live
 fi
-if [[ -f /etc/harbourline/cloud-demo.conf ]]; then
-  test "$(stat -c '%u:%a' /etc/harbourline/cloud-demo.conf)" = "0:600"
-  { read -r demo_host; read -r demo_digest; } < /etc/harbourline/cloud-demo.conf
-  [[ "$demo_host" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ && "$demo_digest" =~ ^[a-f0-9]{64}$ ]]
-  printf 'HARBOURLINE_CLOUD_DEMO_HOST=%s\nHARBOURLINE_CLOUD_DEMO_SHA256=%s\n' "$demo_host" "$demo_digest" >> "$ENV_FILE"
+demo_host=
+if [[ -f /etc/harbourline/public-demo.conf ]]; then
+  test "$(stat -c '%u:%a' /etc/harbourline/public-demo.conf)" = "0:600"
+  read -r demo_host < /etc/harbourline/public-demo.conf
+  [[ "$demo_host" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]]
+  printf 'HARBOURLINE_PUBLIC_DEMO_HOST=%s\n' "$demo_host" >> "$ENV_FILE"
 fi
 
 verify() {
@@ -50,9 +51,13 @@ verify() {
     fi
     sleep 1
   done
-  curl --max-time 2 -fsS http://127.0.0.1:8000/api/health | jq -e '.status=="ok"' >/dev/null
-  curl --max-time 2 -fsS http://127.0.0.1:8000/api/auth/config | jq -e '.demo_enabled==false' >/dev/null
-  test "$(curl --max-time 2 -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/me)" = 401
+  curl --max-time 2 -fsS http://127.0.0.1:8000/api/health | jq -e '.status=="ok"' >/dev/null || return 1
+  curl --max-time 2 -fsS http://127.0.0.1:8000/api/auth/config | jq -e '.demo_enabled==false' >/dev/null || return 1
+  test "$(curl --max-time 2 -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/me)" = 401 || return 1
+  if [[ -n "$demo_host" ]]; then
+    curl --max-time 2 -fsS -H "Host: $demo_host" http://127.0.0.1:8000/api/auth/config |
+      jq -e '.demo_enabled==true' >/dev/null || return 1
+  fi
   docker exec "$name" python -c 'import sqlite3; d=sqlite3.connect("file:/app/.local/harbourline.sqlite3?mode=ro",uri=True); assert d.execute("pragma quick_check").fetchone()[0]=="ok"; assert d.execute("select count(*) from alerts").fetchone()[0]==30'
 }
 

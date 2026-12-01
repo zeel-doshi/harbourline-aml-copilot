@@ -7,6 +7,10 @@ on:
         description: Successful main-branch Harbourline CI run ID
         required: true
         type: string
+      public_demo:
+        description: Verify the assessment URL from the hosted runner
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -82,3 +86,15 @@ jobs:
           set -euo pipefail
           gcloud --quiet compute ssh harbourline-aml-copilot --project="$GCP_PROJECT" --zone="$GCP_ZONE" \
             --tunnel-through-iap --command="sudo /usr/local/sbin/harbourline-release '$IMAGE' '$GITHUB_SHA'"
+
+      - name: Verify the public assessment URL from outside GCP
+        if: inputs.public_demo
+        run: |
+          set -euo pipefail
+          host=$(awk '/^[a-z0-9][a-z0-9.-]+ \{/ {print $1}' deploy/Caddyfile.assessment)
+          origin="https://$host"
+          headers="$RUNNER_TEMP/harbourline-https-headers"
+          test "$(curl --max-time 20 -sS -D "$headers" -o /dev/null -w '%{http_code}' -H 'Sec-Fetch-Site: cross-site' "$origin/login")" = 200
+          if grep -qi '^www-authenticate:' "$headers"; then exit 1; fi
+          curl --max-time 20 -fsS "$origin/api/auth/config" | jq -e '.demo_enabled==true'
+          test "$(curl --max-time 20 -sS -o /dev/null -w '%{http_code}' "$origin/api/me")" = 401
