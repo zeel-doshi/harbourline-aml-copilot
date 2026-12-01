@@ -1301,3 +1301,133 @@ def test_owner_telemetry_summary_by_agent_no_double_counting_and_date_filters(ap
         # Date filter out of range yields zero requests cleanly
         empty = c.get("/api/investigation/telemetry", params={"since": "2099-01-01", "until": "2099-01-02"}).json()
         assert empty["summary"]["requests"] == 0 and empty["by_agent"] == []
+
+
+def test_conversational_greetings_and_grounded_prose_validators(app):
+    from backend.conversation_response import assemble_grounded_clauses, valid_grounded_prose
+
+    evidence = [
+        {"id": "E01", "tool": "trigger", "label": "Vendor observed activity",
+         "text": "INR 485000.00 in cash deposits from 2026-10-01 to 2026-10-15.",
+         "safe": "INR 485000.00 in cash deposits from 2026-10-01 to 2026-10-15."},
+        {"id": "E02", "tool": "gaps", "label": "Evidence limitation",
+         "text": "KYC: Stale (older than 90 days).",
+         "safe": "KYC: Stale (older than 90 days)."},
+    ]
+    good = (
+        "Cash deposits reached ₹4,85,000.00 between 01 Oct 2026 and 15 Oct 2026 [E01].\n\n"
+        "- The linked KYC file is stale (older than 90 days), so confirm whether an updated record is available [E02]."
+    )
+    assert valid_grounded_prose(good, ["E01", "E02"], evidence)
+    clauses = assemble_grounded_clauses(evidence, good)
+    assert len(clauses) == 2
+    assert "[E01]" not in clauses[0]["text"] and clauses[0]["evidence_ids"] == ["E01"]
+    assert clauses[1]["kind"] == "limitation" and clauses[1]["evidence_ids"] == ["E02"]
+    # Strict validator rejects uncited lines, ungrounded numbers, omitted gaps, leaked IDs, and prohibited advice
+    assert not valid_grounded_prose("Cash deposits were ₹4,85,000.00.\n\n- KYC is stale [E02].", ["E01", "E02"], evidence)
+    assert not valid_grounded_prose("Cash deposits reached ₹9,99,999.00 [E01].\n\nKYC is stale [E02].", ["E01", "E02"], evidence)
+    assert not valid_grounded_prose("Cash deposits reached ₹4,85,000.00 between 01 Oct 2026 and 15 Oct 2026 [E01].", ["E01", "E02"], evidence)
+    assert not valid_grounded_prose("Cash deposits of ₹4,85,000.00 show SYN-A-002 structuring [E01, E02].", ["E01", "E02"], evidence)
+    assert not valid_grounded_prose("Recommend closing ALT-002 despite stale KYC [E01, E02].", ["E01", "E02"], evidence)
+
+    with client(app) as c:
+        for role, alert in (("l1", "ALT-001"), ("owner", None)):
+            csrf = login(c, role)
+            hi = ask(c, csrf, "Hello!", alert=alert)
+            assert hi["status"] == "local" and hi["items"][0]["label"] == "Greeting"
+            assert "ready to " in hi["narrative"]["direct"][0]["text"].lower()
+            thanks = ask(c, csrf, "Thank you", alert=alert, thread=hi["thread"])
+            assert thanks["status"] == "local" and "welcome" in thanks["narrative"]["direct"][0]["text"].lower()
+        csrf = login(c, "l1")
+        mixed = ask(c, csrf, "Hi, why was this alert generated?", alert="ALT-001")
+        assert mixed["tools"] == ["trigger", "gaps"]
+
+
+def test_groq_role_specific_prompts_prior_context_and_multi_source_guidance(app):
+    import httpx
+    from backend.conversation_providers import Groq
+
+    recorded = []
+    bad_number = {"flag": False}
+
+    def endpoint(req):
+        wire = json.loads(req.content)
+        sys_prompt = wire["messages"][0]["content"]
+        data = json.loads(wire["messages"][1]["content"])
+        recorded.append((data["role"], "selected" in data, sys_prompt, data))
+        if "selected" in data:
+            return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": encode({"verdict": "pass", "issues": []})}}]})
+        refs = [entry["id"] for entry in data["authorised_evidence"]]
+        if bad_number["flag"]:
+            prose = f"Deposits totalled INR 777777.00 [{refs[0]}]."
+        elif data.get("investigation_intent") == "guidance":
+            first, second = refs[0], refs[1] if len(refs) > 1 else refs[0]
+            prose = (
+                f"This review should combine the observed trigger with the customer's financial profile and recorded gaps [{first}].\n\n"
+                f"- Follow the verification policy before relying on incomplete records [{', '.join(refs[1:]) or second}]."
+            )
+        else:
+            prose = "This summary reflects the authorised records for the current request " + f"[{', '.join(refs)}]."
+        return httpx.Response(200, json={
+            "choices": [{"finish_reason": "stop", "message": {"content": encode({"references": refs, "lead": "direct", "prose": prose})}}],
+            "usage": {"prompt_tokens": 110, "completion_tokens": 45, "total_tokens": 155,
+                      "completion_tokens_details": {"reasoning_tokens": 8}},
+        })
+
+    app.state.mode = "live"
+    app.state.assistant_provider = Groq("stub", "openai/gpt-oss-20b", alias="primary", transport=httpx.MockTransport(endpoint))
+    with client(app) as c:
+        l1 = login(c, "l1")
+        p2 = opened(c, "ALT-002")
+        assert review(c, l1, "ALT-002", p2, "escalate").status_code == 200
+        p4 = opened(c, "ALT-004")
+        assert review(c, l1, "ALT-004", p4, "close").status_code == 200
+
+        overview = ask(c, l1, "Why was this alert generated?", alert="ALT-004")
+        assert overview["status"] == "verified"
+        assert "this summary reflects" in overview["narrative"]["direct"][0]["text"].lower()
+        assert "[E01]" not in overview["narrative"]["direct"][0]["text"]
+
+        guidance = ask(c, l1, "What should I verify next?", alert="ALT-004", thread=overview["thread"])
+        assert guidance["status"] == "verified"
+        assert set(guidance["tools"]) >= {"trigger", "profile", "relationships", "gaps", "policies"}
+        assert any(role == "l1" and not is_critic and "prior_turns" in d and d["prior_turns"]
+                   and "ALT-004" not in json.dumps(d) and "DOC-004" not in json.dumps(d)
+                   for role, is_critic, _, d in recorded)
+
+        bad_number["flag"] = True
+        rejected = ask(c, l1, "Why was this alert generated?", alert="ALT-004")
+        assert rejected["status"] == "fallback" and rejected["reason"] == "validation_failure"
+        assert "777777" not in str(rejected["narrative"])
+        bad_number["flag"] = False
+
+        for identity, alert_id, question, prompt_marker in (
+            ("l2", "ALT-002", "Show L1 handover rationale and related accounts", "L2 Investigation Copilot"),
+            ("qa", "ALT-004", "Replay the reviewed snapshot and compare rationale", "QA Review Copilot"),
+            ("cco", None, "Show backlog ageing and QA findings", "CCO Operations Copilot"),
+            ("owner", None, "How much estimated inference cost and token usage was recorded today?", "Agent Owner Copilot"),
+        ):
+            tok = login(c, identity)
+            ans = ask(c, tok, question, alert=alert_id)
+            assert ans["status"] == "verified", (identity, ans)
+            assert any(prompt_marker in sys_p for _, is_critic, sys_p, _ in recorded if not is_critic)
+
+
+def test_configuration_governance_runtime_metadata_distinguishes_groq_from_legacy_packs(app):
+    from backend.conversation_providers import Groq
+
+    app.state.mode = "live"
+    app.state.free_tier_declared = True
+    app.state.assistant_provider = Groq("stub", "openai/gpt-oss-20b", alias="primary")
+    with client(app) as c:
+        login(c, "owner")
+        cfg = c.get("/api/ops/configs").json()
+        rt = cfg["active_runtime"]
+        assert rt["provider"] == "Groq" and rt["model"] == "openai/gpt-oss-20b"
+        assert rt["contract"] == "workspace-v4" and rt["legacy_pack_model"] == "gemini-3.1-flash-lite"
+        assert cfg["versions"][0]["model"] == "gemini-3.1-flash-lite"
+        login(c, "risk")
+        oversight = c.get("/api/oversight").json()
+        assert oversight["active_runtime"]["model"] == "openai/gpt-oss-20b"
+        assert "analyst" not in oversight["versions"][0]
+

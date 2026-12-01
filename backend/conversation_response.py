@@ -15,8 +15,29 @@ CHECK_TEXT = {
 }
 IST = ZoneInfo("Asia/Kolkata")
 ANCHOR = re.compile(r"\[\[(E\d{2})\]\]")
+CITATION_GROUP = re.compile(r"\[\[?(E\d{2}(?:\s*,\s*E\d{2})*)\]?\]|\((E\d{2}(?:\s*,\s*E\d{2})*)\)")
+E_TOKEN = re.compile(r"\b(E\d{2})\b")
 PROSE_PATTERN = re.compile(
     r"(?:\[\[E\d{2}\]\](?:(?:\n| (?:Separately|In addition|For context|For verification), )\[\[E\d{2}\]\]){0,7})"
+)
+PROHIBITED_PROSE = re.compile(
+    r"(?i)\b(?:launder(?:ed|ing|er)?|money laundering|smurfing|structuring|guilty|fraudulent|criminal|illicit|"
+    r"proceeds of crime|risk score|recommend(?:s|ed|ing)?\s+(?:closing|closure|escalat(?:e|ing|ion))|"
+    r"should\s+(?:close|escalate)|must\s+(?:close|escalate)|file\s+(?:an?\s+)?(?:str|sar|finnet)|"
+    r"prepare\s+(?:an?\s+)?(?:str|sar)|submit\s+(?:an?\s+)?(?:str|sar)|"
+    r"confirm(?:s|ed)?\s+suspicion|is\s+suspicious|appears\s+suspicious|indicates\s+suspicious|deemed\s+suspicious)\b"
+)
+SAFE_NEGATION = re.compile(r"(?i)\b(?:does not|do not|cannot|did not)\s+establish\b[^.\n]{0,70}\bsuspicious\b")
+PROHIBITED_IDENTIFIERS = re.compile(
+    r"\b(?:SYN-[ACL]-\d+|ALT-\d+|TX-\d+|ID-CHECK-\d+|CP-[A-F0-9]{10}|DOC-\d{3}-[A-Z0-9-]+|\d{10,})\b|"
+    r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}",
+    re.I,
+)
+NUMERIC_TOKEN = re.compile(r"\b\d[\d,]*(?:\.\d+)?\b")
+LIMITATION_MARKERS = (
+    "unavailable", "limitation", "uncovered", "restricted", "missing", "stale",
+    "conflicting", "sources disagree", "incomplete", "partial extract", "does not establish",
+    "do not establish", "cannot be completed", "unverified", "remains unmeasured",
 )
 
 
@@ -25,6 +46,144 @@ def valid_prose(text, selected):
         return False
     refs = ANCHOR.findall(text)
     return len(set(refs))==len(refs) and set(refs)<=set(selected)
+
+
+def _strip_citations(text):
+    cleaned = CITATION_GROUP.sub("", text)
+    cleaned = re.sub(r"\s{2,}", " ", cleaned)
+    cleaned = re.sub(r"\s+([.,;:!?])", r"\1", cleaned)
+    return cleaned.strip()
+
+
+def _citation_ids(text):
+    ids = []
+    for match in CITATION_GROUP.finditer(text):
+        group = match[1] or match[2] or ""
+        for eid in E_TOKEN.findall(group):
+            if eid not in ids:
+                ids.append(eid)
+    return ids
+
+
+def _normalize_typography(text):
+    return text.replace("\u2011", "-").replace("\xa0", " ").replace("\u202f", " ").replace("\u2009", " ")
+
+
+def _is_limitation_row(row):
+    if row.get("tool") == "policies":
+        return False
+    text = row.get("text", "").lower()
+    label = row.get("label", "").lower()
+    if text.strip() == "no recorded gap in the selected evidence pack.":
+        return False
+    if row.get("tool") == "gaps":
+        return True
+    return any(marker in label for marker in ("unavailable", "limitation", "uncovered", "different evidence")) or any(
+        marker in text for marker in (
+            "restricted by account entitlement", "missing or could not be linked", "sources disagree",
+            "older than 90 days", "incomplete", "partial extract", "cannot be completed",
+            "verification status: unverified", "remains unmeasured",
+        )
+    )
+
+
+def _grounded_numbers(text):
+    tokens = set()
+    norm = _normalize_typography(text)
+    for candidate in (norm, readable_text(norm)):
+        scrubbed = re.sub(r"\b(?:POL-\d+|SRC-[A-Z0-9]+|VND-\d+|DOC-\d+[A-Z0-9-]*|v\d+|p\.\d+)\b", " ", candidate, flags=re.I)
+        scrubbed = CITATION_GROUP.sub(" ", scrubbed)
+        iso_dates = []
+        for iso in re.findall(r"\b(20\d\d)-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::\d{2})?(?:[+-]\d{2}:\d{2}|Z)?)?\b", candidate):
+            iso_dates.append(date(int(iso[0]), int(iso[1]), int(iso[2])))
+            for part in iso:
+                if part:
+                    try:
+                        tokens.add(Decimal(int(part)))
+                    except InvalidOperation:
+                        pass
+        for idx in range(len(iso_dates) - 1):
+            span = abs((iso_dates[idx + 1] - iso_dates[idx]).days)
+            if span:
+                tokens.add(Decimal(span))
+        for raw in NUMERIC_TOKEN.findall(scrubbed):
+            try:
+                tokens.add(Decimal(raw.replace(",", "")).normalize())
+            except InvalidOperation:
+                pass
+    return tokens
+
+
+def _prose_blocks(text):
+    raw_lines = [_normalize_typography(line).strip() for line in text.strip().splitlines() if line.strip()]
+    blocks = []
+    pending_heading = None
+    for line in raw_lines:
+        clean_line = re.sub(r"\*\*([^*]+)\*\*", r"\1", line)
+        clean_line = re.sub(r"^[-*•]\s+", "", clean_line).strip()
+        if not clean_line:
+            continue
+        if len(clean_line) <= 64 and clean_line.endswith(":") and not _citation_ids(clean_line):
+            pending_heading = clean_line
+            continue
+        if pending_heading:
+            clean_line = f"{pending_heading} {clean_line}"
+            pending_heading = None
+        blocks.append(clean_line)
+    if pending_heading:
+        blocks.append(pending_heading)
+    return blocks
+
+
+def valid_grounded_prose(text, selected, evidence):
+    if not isinstance(text, str):
+        return False
+    stripped = text.strip()
+    if len(stripped) < 20 or len(stripped) > 2000:
+        return False
+    scrubbed_neg = SAFE_NEGATION.sub("does not establish issue", stripped)
+    if PROHIBITED_PROSE.search(scrubbed_neg) or PROHIBITED_IDENTIFIERS.search(stripped):
+        return False
+    selected_set = set(selected)
+    by_id = {row["id"]: row for row in evidence if row["id"] in selected_set}
+    blocks = _prose_blocks(stripped)
+    if not blocks or len(blocks) > 12:
+        return False
+    all_cited = set()
+    for block in blocks:
+        cites = _citation_ids(block)
+        if not cites or not set(cites) <= selected_set:
+            return False
+        all_cited.update(cites)
+        allowed_nums = set()
+        iso_dates = []
+        for eid in cites:
+            row = by_id.get(eid)
+            if row:
+                src_text = row.get("safe") or row.get("text", "")
+                allowed_nums |= _grounded_numbers(src_text)
+                for y, m, d in re.findall(r"\b(20\d\d)-(\d{2})-(\d{2})\b", _normalize_typography(src_text)):
+                    iso_dates.append(date(int(y), int(m), int(d)))
+        for idx in range(len(iso_dates)):
+            for jdx in range(idx + 1, len(iso_dates)):
+                span = abs((iso_dates[jdx] - iso_dates[idx]).days)
+                if span:
+                    allowed_nums.add(Decimal(span))
+        check_text = _normalize_typography(CITATION_GROUP.sub(" ", block))
+        check_text = re.sub(r"^\d+\.\s+", "", check_text)
+        check_text = re.sub(r"(?<![\d.])(?:\([1-9]\)|[1-9]\))(?=\s+[A-Za-z])", " ", check_text)
+        check_text = re.sub(r"\b(?:POL-\d+|VND-\d+|v\d+|p\.\d+)\b", " ", check_text, flags=re.I)
+        for raw in NUMERIC_TOKEN.findall(check_text):
+            try:
+                num = Decimal(raw.replace(",", "")).normalize()
+            except InvalidOperation:
+                return False
+            if num not in allowed_nums:
+                return False
+    limitation_ids = {eid for eid, row in by_id.items() if _is_limitation_row(row)}
+    if len(limitation_ids) <= 6 and not limitation_ids <= all_cited:
+        return False
+    return True
 
 
 def assemble_prose(clauses, prose):
@@ -52,6 +211,27 @@ def assemble_prose(clauses, prose):
     return result + [clause for index,clause in enumerate(clauses) if index not in consumed]
 
 
+def assemble_grounded_clauses(items, prose):
+    """Convert validated conversational prose with inline [E##] markers into rendered UI clauses."""
+    by_id = {row["id"]: row for row in items}
+    clauses = []
+    for block in _prose_blocks(prose):
+        cites = [eid for eid in _citation_ids(block) if eid in by_id]
+        clean = _strip_citations(block)
+        if not clean or not cites:
+            continue
+        cited_rows = [by_id[eid] for eid in cites]
+        if all(_is_limitation_row(row) for row in cited_rows):
+            kind = "limitation"
+        elif any("comparison" in row.get("label", "").lower() or "earlier credits" in row.get("label", "").lower()
+                 for row in cited_rows):
+            kind = "comparison"
+        else:
+            kind = "fact"
+        clauses.append({"text": readable_text(clean), "evidence_ids": cites, "kind": kind})
+    return clauses
+
+
 def currency(value):
     whole, decimal = f"{Decimal(value.replace(',', '')):,.2f}".split(".")
     sign = "−" if whole.startswith("-") else ""
@@ -61,6 +241,7 @@ def currency(value):
 
 
 def readable_text(text):
+    text = _normalize_typography(text)
     def stamp(match):
         iso = match[0]
         try:
@@ -190,6 +371,14 @@ def narrative(items, composition=None, *, intent=None):
             "conflicting":"Compare the conflicting fields, verification dates and versions of both KYC records.",
             "stale":"Check whether an updated KYC record is available and verify its effective date.",
         }[kyc_state])
-    clauses = assemble_prose(clauses,composition.get("prose"))
+    prose = composition.get("prose")
+    if prose and not PROSE_PATTERN.fullmatch(prose):
+        grounded = assemble_grounded_clauses(items, prose)
+        if grounded:
+            clauses = grounded
+        else:
+            clauses = assemble_prose(clauses, prose)
+    else:
+        clauses = assemble_prose(clauses, prose)
     # Preserve related sources and all material details in the disclosure.
     return {"direct":clauses[:1],"supporting":clauses[1:],"verification_steps":checks}

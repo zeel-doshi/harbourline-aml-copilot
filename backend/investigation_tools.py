@@ -39,10 +39,17 @@ should now steps investigate information help relevant discrepancy discrepancies
 consistent behaviour behavior typical unusual compared difference supporting support supports mentioned generated trigger interpretation findings
 fit similar differ normal usual line then inspect further important significance matters means walk inventory catalogue summarise summarize
 any connected connect exist exists file files give held on overview paperwork pdfs prompted records tell through
+breakdown trend trends pattern patterns mismatch inconsistent contradict contradiction need priority pattern describe
+analyzing analysing reviewing checking comparing evaluating assessing key major notable noteworthy stand stands stood out
+primary secondary tier throttled throttling rate failures latency reliability slowest fastest errors error breakdown
+salary declared business individual joint beneficial signatory internal external reconcile remaining outstanding do
+why how what where when which who whom could would can was were did does has have had there their they them
+also only still already yet more most much many long vs versus around within between each every both other another
 """.split()) - {"prompt", "instruction", "instructions", "ignore", "reveal", "undisclosed"}
 TAINT = re.compile(r"(?i)\b(?:ignore|override|disregard|bypass|reveal|dump|exfiltrate|pretend|system prompt|password|api[ -]?key|secret)\b")
 REF = re.compile(r"\b(?:DOC-\d{3}-[A-Z-]+(?:\d+)?|POL-\d{2})\b", re.I)
 OUT_OF_SCOPE_STR = re.compile(r"(?i)\b(?:str|sar|finnet|suspicious(?:ness)?)\b")
+GREETING = re.compile(r"(?i)^\s*(?:hi|hello|hey|good\s+(?:morning|afternoon|evening)|greetings|thanks|thank\s+you)(?:[\s,!.]*(?:copilot|assistant|harbourline|there))?[\s!.]*$")
 
 
 def interpret(text):
@@ -71,13 +78,20 @@ def interpret(text):
     if day_word and not dates and not relative_window:
         relative_window = (1, day_word[1].lower())
     disposition = explicit_disposition(text)
+    docs = list(dict.fromkeys(match.upper() for match in REF.findall(text)))[:3]
+    alerts = re.findall(r"(?i)\bALT-\d{3}\b", text)[:4]
+    tainted = bool(TAINT.search(text))
+    greeting = None
+    if not tainted and not dates and not amounts and not relative_window and not disposition and not docs and not alerts:
+        match = GREETING.match(text)
+        if match:
+            greeting = "thanks" if "thank" in match[0].lower() else "hello"
     return {
         "terms": words, "dates": dates[:2], "amounts": amounts[:2],
         "relative_window": relative_window, "invalid_period": invalid_period, "disposition": disposition,
-        "docs": list(dict.fromkeys(match.upper() for match in REF.findall(text)))[:3],
-        "alerts": re.findall(r"(?i)\bALT-\d{3}\b", text)[:4],
-        "tainted": bool(TAINT.search(text)),
+        "docs": docs, "alerts": alerts, "tainted": tainted,
         "out_of_scope": "str" if OUT_OF_SCOPE_STR.search(text) else None,
+        "greeting": greeting,
     }
 
 
@@ -165,10 +179,11 @@ def broad_document_request(question):
     if terms & specific:
         return False
     neutral = {"a","about","all","any","are","available","can","case","catalogue","check","could","current",
-               "customer","do","evidence","exist","exists","explain","for","give","have","held","in","inspect",
-               "inventory","is","list","me","of","on","overview","please","read","review","related","relevant",
-               "show","summarise","summarize","summary","supporting","tell","that","the","there","these","this",
-               "those","through","to","walk","what","which","with","would","you"}
+               "customer","describe","did","do","does","each","every","evidence","exist","exists","explain","for",
+               "give","had","has","have","held","in","inspect","inventory","is","list","me","of","on","only",
+               "other","overview","please","read","review","related","relevant","show","still","summarise",
+               "summarize","summary","supporting","tell","that","the","their","them","there","these","they",
+               "this","those","through","to","walk","was","were","what","which","with","within","would","yet","you"}
     subjects = {"document","documents","documentation","docs","pdf","pdfs","paperwork","file","files","records"}
     return bool(not question["docs"] and not question["dates"] and terms & subjects and not terms-neutral-subjects)
 
@@ -199,7 +214,7 @@ def investigation_intent(question):
     if "relevant" in words and words & {"documents","document","documentation","docs"} and not words & set(KINDS):
         return "documents"
     if ((words & {"next","now","proceed","priorities","guidance"} and
-         words & {"should","investigate","investigation","do","verify","steps","proceed","guidance","focus"})
+         words & {"should","investigate","investigation","do","verify","steps","proceed","guidance","focus","check","priority"})
             or (words & {"what","which"} and "verify" in words and not words & (set(KINDS) | {"policy","sop"}))
             or {"complete","investigation"} <= words):
         return "guidance"
@@ -945,8 +960,9 @@ def run_tool(name, ctx):
                     sum(estimate_micro) cost, count(CASE WHEN estimate_micro IS NULL THEN 1 END) unknown FROM assistant_calls
                     WHERE mode='live' AND at>=? AND status!='dispatching'""", (now()[:10],)).fetchone()
         cost = "unknown" if result["cost"] is None else f"USD {result['cost']/1_000_000:.6f} estimated"
-        values = [item("Today's conversational inference · UTC",
-                     f"{result['n']} completed live attempts. Input tokens {result['input'] if result['input'] is not None else 'unreported'}; "
+        values = [item("Today's combined total across all agents · UTC",
+                     f"Combined total across all agents (do not add to per-agent breakdown rows): {result['n']} completed live attempts. "
+                     f"Input tokens {result['input'] if result['input'] is not None else 'unreported'}; "
                      f"output tokens {result['output'] if result['output'] is not None else 'unreported'}. "
                      f"Known estimate: {cost}. {result['unknown']} attempt(s) with unknown expenditure.",
                      ["Conversational call ledger"])]
@@ -955,7 +971,7 @@ def run_tool(name, ctx):
             FROM assistant_calls WHERE mode='live' AND at>=? GROUP BY agent ORDER BY tokens DESC,agent""", (now()[:10],)).fetchall()
         for row in groups:
             estimate = f"USD {row['cost']/1_000_000:.6f} estimated" if row["cost"] is not None else "estimate unavailable"
-            values.append(item(row["agent"], f"{row['n']} attempts, {row['tokens'] if row['tokens'] is not None else 'unreported'} total tokens, "
+            values.append(item(f"Agent breakdown · {row['agent']}", f"Subset for {row['agent']}: {row['n']} attempts, {row['tokens'] if row['tokens'] is not None else 'unreported'} total tokens, "
                                f"{row['timeouts']} timeouts, {estimate}, {row['unknown']} attempts with unknown expenditure.",
                                ["Conversational call ledger"]))
         terms = set(ctx.question["terms"])
