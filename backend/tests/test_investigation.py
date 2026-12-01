@@ -1183,14 +1183,16 @@ def test_free_tier_demo_mode_confirmation_caps_and_provider_limits(tmp_path, mon
         assert pol["free_tier_status"] == "declared_unconfirmed" and pol["daily_caps_disabled"] is False
         assert pol["remaining_calls"] == 0 and pol["actual_billed_usd"] is None
 
-        # Confirm Groq free tier (1000 RPD / 8000 TPM) -> daily demo caps disabled across L1, L2, QA, CCO, Owner
+        # Rate-limit headers may identify a published tier, but cannot authorise lifting reservations.
         mode["tier"] = "free"
         with connect(app.state.db, write=True) as db:
             record_provider_tier(db, "Groq", "openai/gpt-oss-20b", {
                 "x-ratelimit-limit-requests": "1000", "x-ratelimit-limit-tokens": "8000"})
         l1 = login(c, "l1")
         l1_after = ask(c, l1, "Why was this alert generated?", alert="ALT-001")
-        assert l1_after["status"] == "verified"
+        assert l1_after["status"] == "fallback" and l1_after["reason"] == "budget_limit"
+        app.state.call_limit = 20
+        app.state.budget = 20 * 1383
         l2 = login(c, "l2")
         l2_ans = ask(c, l2, "Show the L1 rationale and related accounts", alert="ALT-002")
         assert l2_ans["status"] == "verified"
@@ -1205,8 +1207,8 @@ def test_free_tier_demo_mode_confirmation_caps_and_provider_limits(tmp_path, mon
         assert owner_ans["status"] == "verified"
 
         pol2 = c.get("/api/investigation/telemetry").json()["budget_policy"]
-        assert pol2["free_tier_confirmed"] is True and pol2["daily_caps_disabled"] is True
-        assert pol2["daily_call_limit"] is None and pol2["daily_budget_micro"] is None
+        assert pol2["free_tier_confirmed"] is True and pol2["daily_caps_disabled"] is False
+        assert pol2["daily_call_limit"] == 20 and pol2["daily_budget_micro"] == 20 * 1383
         assert pol2["today_calls"] >= 7 and pol2["today_estimated_micro"] > 0 and pol2["actual_billed_usd"] is None
         assert pol2["provider_limits"]["headers"]["x-ratelimit-limit-requests"] == "1000"
         assert pol2["provider_limits"]["headers"]["x-ratelimit-limit-tokens"] == "8000"
@@ -1574,8 +1576,9 @@ def test_secondary_groq_key_failover_and_temporal_within_clause_validation(app, 
         alt1_ev,
     )
 
-    # Secondary Groq API key failover works on 400 json_validate_failed and 429 rate limits
+    # Only an explicit invalid credential can switch keys. Output errors and rate limits stop.
     seen = []
+    primary_errors = iter([(401,"invalid_api_key"),(400,"json_validate_failed"),(429,"rate_limit_exceeded")])
 
     def endpoint(req):
         auth = req.headers.get("authorization")
@@ -1583,10 +1586,11 @@ def test_secondary_groq_key_failover_and_temporal_within_clause_validation(app, 
         wire = json.loads(req.content)
         data = json.loads(wire["messages"][1]["content"])
         if auth == "Bearer stub-primary":
+            code, reason = next(primary_errors)
             return httpx.Response(
-                400 if len(seen) == 1 else 429,
-                headers={"retry-after": "30", "x-ratelimit-remaining-tokens": "0"},
-                json={"error": {"code": "json_validate_failed" if len(seen) == 1 else "rate_limit_exceeded"}},
+                code,
+                headers={"retry-after":"30","x-ratelimit-remaining-tokens":"0"} if code==429 else {},
+                json={"error":{"code":reason}},
             )
         if "selected" in data:
             return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": encode({"verdict": "pass", "issues": []})}}]})
@@ -1620,11 +1624,14 @@ def test_secondary_groq_key_failover_and_temporal_within_clause_validation(app, 
         ans1 = ask(c, l1, "Why was this alert generated?", alert="ALT-001")
         assert ans1["status"] == "verified"
         ans2 = ask(c, l1, "What is the main issue?", alert="ALT-001")
-        assert ans2["status"] == "verified"
-        assert "Bearer stub-primary" in seen and "Bearer stub-secondary" in seen
+        assert ans2["status"] == "fallback" and ans2["reason"] == "provider_error"
+        for question in ("Explain why this alert was generated.","What is unusual?"):
+            answer = ask(c,l1,question,alert="ALT-001")
+            assert answer["status"]=="fallback" and answer["reason"]=="provider_rate_limit"
+        assert seen == ["Bearer stub-primary","Bearer stub-secondary","Bearer stub-primary","Bearer stub-primary"]
         with connect(failover_app.state.db) as db:
             aliases = [row[0] for row in db.execute("SELECT alias FROM assistant_calls ORDER BY rowid").fetchall()]
-            assert "primary" in aliases and "secondary" in aliases
+            assert aliases == ["primary","secondary","primary","primary"]
 
 
 

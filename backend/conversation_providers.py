@@ -78,7 +78,8 @@ class Groq:
             detail = code if isinstance(code,str) and code in allowed else None
             return Response("provider_rate_limit" if reply.status_code == 429 else "provider_error",
                             http_class=category, http_status=reply.status_code,
-                            failure_category=detail, provider_limits=limits)
+                            failure_category=detail, provider_limits=limits,
+                            credential_rejected=reply.status_code==401 and detail=="invalid_api_key")
         data = reply.json()
         if not isinstance(data, dict):
             return Response("provider_error", http_class=category, http_status=reply.status_code, provider_limits=limits)

@@ -10,11 +10,13 @@ import {chromium} from "playwright";
 const root = fileURLToPath(new URL("../../",import.meta.url));
 const tmp = await mkdtemp(join(tmpdir(),"harbourline-history-"));
 const shots = process.env.HARBOURLINE_BROWSER_SCREENSHOTS || join(root,".local","copilot-persistence-checks");
-const origin = "http://127.0.0.1:8000";
+const port = process.env.HARBOURLINE_BROWSER_PORT ?? "8000";
+if (!["8000","8001"].includes(port)) throw new Error("Use port 8000 or 8001 for mock acceptance.");
+const origin = `http://127.0.0.1:${port}`;
 const python=process.env.HARBOURLINE_BROWSER_PYTHON || join(root,".venv","bin","python");
 let server, browser;
 async function start() {
-  server=spawn(python,["-m","backend.app","--port","8000","--db",join(tmp,"history.sqlite3")],{
+  server=spawn(python,["-m","backend.app","--port",port,"--db",join(tmp,"history.sqlite3")],{
     cwd:root,env:{...process.env,HARBOURLINE_ENV:"local-synthetic",DEMO_MODE:"true",HARBOURLINE_AI_MODE:"mock"},
     stdio:["ignore","ignore","inherit"]});
   for(let n=0;n<75;n++){

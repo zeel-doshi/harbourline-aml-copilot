@@ -452,26 +452,21 @@ def parse_reset_seconds(value):
     return math.ceil(total)
 
 
-def groq_throttled(db, alias=None):
-    if alias:
-        latest = db.execute("""SELECT status, http_status, provider_limits, unixepoch(at) AS ts
-                               FROM assistant_calls WHERE provider='Groq' AND mode='live' AND alias=? AND provider_limits IS NOT NULL
-                               ORDER BY rowid DESC LIMIT 1""", (alias,)).fetchone()
-    else:
-        latest = db.execute("""SELECT status, http_status, provider_limits, unixepoch(at) AS ts
-                               FROM assistant_calls WHERE provider='Groq' AND mode='live' AND provider_limits IS NOT NULL
-                               ORDER BY rowid DESC LIMIT 1""").fetchone()
+def groq_throttled(db):
+    base = """SELECT http_status,provider_limits,unixepoch(at) AS ts FROM assistant_calls
+              WHERE provider='Groq' AND mode='live' AND provider_limits IS NOT NULL"""
+    latest_429 = db.execute(base+" AND http_status=429 ORDER BY rowid DESC LIMIT 1").fetchone()
+    now_epoch = int(time())
+    if latest_429:
+        limits = json.loads(latest_429["provider_limits"])
+        wait = max(parse_reset_seconds(limits.get(key)) for key in (
+            "retry-after","x-ratelimit-reset-requests","x-ratelimit-reset-tokens"))
+        if latest_429["ts"] + wait > now_epoch:
+            return True
+    latest = db.execute(base+" ORDER BY rowid DESC LIMIT 1").fetchone()
     if not latest:
         return False
     limits = json.loads(latest["provider_limits"])
-    now_epoch = int(time())
-    if latest["http_status"] == 429:
-        wait = max(
-            parse_reset_seconds(limits.get("retry-after")),
-            parse_reset_seconds(limits.get("x-ratelimit-reset-requests")),
-            parse_reset_seconds(limits.get("x-ratelimit-reset-tokens")),
-        )
-        return latest["ts"] + wait > now_epoch
     for rem_key, reset_key in (
         ("x-ratelimit-remaining-requests", "x-ratelimit-reset-requests"),
         ("x-ratelimit-remaining-tokens", "x-ratelimit-reset-tokens"),
@@ -526,7 +521,7 @@ def reserve(request, turn, stage, provider, alias, agent, fallback_of):
             return None, "execution_limit"
         if not workflow.execution_eligible(db, turn.config, state):
             return None, "configuration_unavailable"
-        if state.mode == "live" and getattr(provider,"provider_name",None) == "Groq" and groq_throttled(db, alias=alias):
+        if state.mode == "live" and getattr(provider,"provider_name",None) == "Groq" and groq_throttled(db):
             return None, "provider_rate_limit"
         total_calls, total_reserved = workflow.daily_reservations(db, now()[:10], state.mode)
         evaluation_cap = getattr(state, "evaluation_cap", None)
@@ -540,10 +535,8 @@ def reserve(request, turn, stage, provider, alias, agent, fallback_of):
         rates = stage_rates(state, stage, fallback_of)
         output_limit = getattr(provider, "output_tokens", OUTPUT_TOKENS)
         amount = math.ceil(INPUT_BYTES * rates.input_rate + output_limit * rates.output_rate) if state.mode == "live" else 0
-        _, free_confirmed, _ = free_tier_status(db, state)
-        daily_caps_disabled = free_confirmed and not evaluation_cap
         if (evaluation_cap and limited[1] + amount > evaluation_cap[1]
-                or not daily_caps_disabled and (total_calls >= state.call_limit or total_reserved + amount > state.budget or personal >= 24)):
+                or total_calls >= state.call_limit or total_reserved + amount > state.budget or personal >= 24):
             return None, "budget_limit"
         ref = uuid4().hex
         db.execute("""INSERT INTO assistant_calls (id,task,agent,stage,provider,model,alias,mode,fallback_of,
@@ -661,13 +654,9 @@ async def call_model(request, turn, stage, allowed, evidence=None, selected=None
         return "input_limit", None
     agent = FALLBACK if fallback_of else ORCHESTRATOR if stage == "plan" else CRITIC if stage == "critic" else ROLE_AGENT[turn.role]
     alias = getattr(provider, "initial_alias", None)
-    secondary = state.assistant_secondary or (provider.secondary() if hasattr(provider, "secondary") else None)
+    backup_credential = provider.secondary() if hasattr(provider, "secondary") else None
     ref, blocked = reserve(request, turn, stage, provider, alias, agent, fallback_of)
     if not ref:
-        if blocked == "provider_rate_limit" and secondary and secondary is not provider and not turn.fallback_used and not fallback_of:
-            return await call_model(request, turn, stage, allowed, evidence, selected,
-                                    composition=composition, provider=secondary, fallback_of=None,
-                                    compact=compact, completed=completed, intent=intent)
         return blocked, None
     turn.calls += 1
     if fallback_of:
@@ -726,11 +715,13 @@ async def call_model(request, turn, stage, allowed, evidence=None, selected=None
                         encode(response.provider_limits) if response.provider_limits else None, ref))
             if state.mode == "live" and response.provider_limits:
                 record_provider_tier(db, getattr(provider, "provider_name", None), getattr(provider, "model", MODEL), response.provider_limits)
-    should_failover = (
-        (response.status == "provider_error" and (response.http_class == "5xx" or response.failure_category == "json_validate_failed"))
-        or (response.status == "provider_rate_limit" and secondary is not None)
-    )
-    if should_failover and secondary and secondary is not provider and not turn.fallback_used and not fallback_of:
+    secondary = None
+    if response.status == "provider_error":
+        if response.credential_rejected:
+            secondary = backup_credential
+        elif response.http_class == "5xx":
+            secondary = state.assistant_secondary
+    if secondary and secondary is not provider and not turn.fallback_used and not fallback_of:
         return await call_model(request, turn, stage, allowed, evidence, selected,
                                 composition=composition,provider=secondary, fallback_of=ref,compact=compact,completed=completed,intent=intent)
     return response.status, value
@@ -1246,8 +1237,6 @@ def telemetry(request: Request, agent: str = "", employee: str = "", mode: str =
         state = request.app.state
         day = now()[:10]
         declared, confirmed, tier_status = free_tier_status(db, state)
-        evaluation_cap = getattr(state, "evaluation_cap", None)
-        daily_caps_disabled = declared and confirmed and not evaluation_cap
         today_calls, today_reserved = workflow.daily_reservations(db, day, state.mode)
         stats = db.execute("""SELECT
             sum(CASE WHEN mode='live' AND at>=? THEN estimate_micro END) AS est_today,
@@ -1264,13 +1253,13 @@ def telemetry(request: Request, agent: str = "", employee: str = "", mode: str =
             "free_tier_declared": declared,
             "free_tier_confirmed": confirmed,
             "free_tier_status": tier_status,
-            "daily_caps_disabled": daily_caps_disabled,
-            "daily_call_limit": None if daily_caps_disabled else state.call_limit,
-            "daily_budget_micro": None if daily_caps_disabled else state.budget,
+            "daily_caps_disabled": False,
+            "daily_call_limit": state.call_limit,
+            "daily_budget_micro": state.budget,
             "today_calls": today_calls,
             "today_reserved_micro": today_reserved,
-            "remaining_calls": None if daily_caps_disabled else max(0, state.call_limit - today_calls),
-            "remaining_budget_micro": None if daily_caps_disabled else max(0, state.budget - today_reserved),
+            "remaining_calls": max(0, state.call_limit - today_calls),
+            "remaining_budget_micro": max(0, state.budget - today_reserved),
             "today_estimated_micro": stats["est_today"],
             "actual_billed_usd": None,
             "rate_limit_events": stats["rate_limits"] or 0,

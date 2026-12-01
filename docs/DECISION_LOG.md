@@ -115,3 +115,7 @@ The previous application's evaluation and ledger remain [historical records](../
   `docker-compose.yml`, and `.github/workflows/ci.yml` running backend tests, frontend tests/build,
   `pip-audit`/`npm audit`, container build, Trivy scan, and private GHCR publication on `main`
   (with no GCP deployment).
+
+## 1 December 2026 · Release controls
+
+Keep daily reservations even when provider headers resemble the free tier. Permit one secondary Groq credential attempt after explicit invalid-key rejection. Stop on rate-limit and structured-output failures. Publish the exact scanned Linux/amd64 image. Make cloud promotion a separate main-only manual workflow, subject to scoped target approval and billing visibility.

@@ -41,3 +41,7 @@ deposits with declared income or summarise KYC and the account statement. The co
 available while evidence scrolls. Use **Review and decide** or confirm a prepared action. The L2
 workspace leads with the saved rationale. QA compares original rationale and the exact reviewed
 evidence side by side.
+
+## Release rehearsal
+
+Use the current loopback refactor on port 8000 and the isolated mock on 8001. For a reliable presentation, use the preserved ALT-001 threshold example, ALT-002 cash comparison, ALT-004 dormancy and KYC, ALT-006 authorised documents and restricted related-account details, and ALT-021 L2 replay. Finish with QA, CCO and Agent Owner. Verify labels, citations and human confirmation before advancing. Cloud access and actual external billing remain unverified. [Deployment status](DEPLOYMENT.md)

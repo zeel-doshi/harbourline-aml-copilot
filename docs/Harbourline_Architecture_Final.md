@@ -318,3 +318,7 @@ matching `assistant_calls` without double-counting reasoning tokens, cached subs
   strict JSON Schemas to avoid provider `json_validate_failed` grammar rejections while enforcing all
   array bounds, citation integrity, and safety rules in Python (`validate`). `history` explicitly
   discloses that private human rationales are held locally and withheld from model payloads.
+
+## Release boundary
+
+The current runtime synthesises grounded prose, checks thresholds, dates and directions, and preserves a separate selective Critic. Fixed financial calculations and document scopes stay in code. Secondary Groq credentials serve one explicit invalid-key rejection and share local limits and provider cooldown. The synthetic cloud target is a single loopback-only container on a dedicated Mumbai Compute Engine VM with Persistent Disk. [Deployment status](DEPLOYMENT.md)

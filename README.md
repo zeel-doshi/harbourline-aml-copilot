@@ -149,22 +149,23 @@ authorisation from this mock workflow. [Architecture](docs/Harbourline_Architect
 
 ## Live and mock demonstrations
 
-Open the local live demo on [port 8002](http://127.0.0.1:8002/login) or the mock rehearsal on
-[port 8001](http://127.0.0.1:8001/login). These are loopback-only processes with separate database,
+Open the refactored local demo on [port 8000](http://127.0.0.1:8000/login) or the mock rehearsal on
+[port 8001](http://127.0.0.1:8001/login). Port 8002 retains the earlier live database. These are loopback-only processes with separate database,
 session and spending settings. Start as North L1 to open ALT-002. Live AI is available on complex
 requests and predictable local operations still use deterministic evidence. The default
 configuration remains opt-in for external inference.
 
 The active live setup uses Groq `openai/gpt-oss-20b` for the primary Copilot and Critic with
-Gemini fallback disabled. When `HARBOURLINE_GROQ_FREE_TIER_DEMO=true` is explicitly enabled in
-`local-synthetic` mode and Groq headers match documented free-tier limits (`1000` RPD / `8000` TPM),
-only the local daily demo request and monetary caps are disabled while per-task bounds, provider `429`
-cooldowns, and commercial-equivalent cost estimation remain active. Rate-limit headers are not
-definitive proof of zero billing; actual billed expenditure stays marked as unreported by the provider.
+Gemini fallback disabled. A separately configured `GROQ_API_KEY_SECONDARY` can be attempted once
+when a dispatched request explicitly rejects the primary key. HTTP 429 applies across Groq aliases.
+Invalid outputs, Critic flags and local budget denials return relevant deterministic assistance.
+Both requests count against reservations. Free-tier rate-limit headers are observational and leave
+local caps in force. Actual billed expenditure remains unreported by the provider.
 STR/SAR/FINnet preparation remains outside prototype scope. The Agent Owner dashboard displays
 executive request, token, latency, validation/fallback, estimated cost, and agent-level breakdowns.
-Latest verification passed `102` backend tests, `5` frontend tests, production build, and desktop/mobile
-Chromium checks. [Runbook](docs/OPERATIONAL_RUNBOOK.md) · [Live evaluation report](evaluation/EVALUATION_REPORT.md)
+The application checkpoint passed 103 backend tests, five frontend tests and the production build.
+Final results and image references are recorded by the private main CI run.
+[Runbook](docs/OPERATIONAL_RUNBOOK.md) · [Evaluation](evaluation/EVALUATION_REPORT.md) · [Cloud deployment status](docs/DEPLOYMENT.md) · [Capstone V0.11](Harbourline_Capstone_v11.html)
 
 ## Containerization & GitHub Actions CI/CD
 

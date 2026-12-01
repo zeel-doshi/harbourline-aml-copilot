@@ -253,6 +253,10 @@ FALSE_CAUSATION = re.compile(
     r"\b(?:establishes?|confirms?|proves?)\s+(?:the\s+)?(?:counterparty\s+identity|common\s+ownership|same\s+counterparty)\b|"
     r"\b(?:same\s+counterparty)\b)"
 )
+UNSUPPORTED_INCOME_INFERENCE = re.compile(
+    r"(?i)\b(?:recorded|account)\s+turnover\b.{0,70}\b(?:inconsistent|not aligned|misaligned|not consistent)\b"
+    r".{0,50}\b(?:income|earnings)\b"
+)
 
 
 def validate_financial_semantics(prose, evidence, *, intent=None, all_cited=None):
@@ -269,6 +273,8 @@ def validate_financial_semantics(prose, evidence, *, intent=None, all_cited=None
     for sent in sentences:
         clean_sent = CITATION_GROUP.sub(" ", sent)
         low = clean_sent.lower()
+        if UNSUPPORTED_INCOME_INFERENCE.search(clean_sent):
+            return False
         # 1. Explicit timezone required on any clock time
         if CLOCK_TIME.search(clean_sent) and not TIMEZONE_TAG.search(clean_sent):
             return False
